@@ -1112,7 +1112,36 @@ const SONGS=`1980|AC/DC|Back in Black
 1986|Samantha Fox|Touch Me (I Want Your Body)
 1987|Los Lobos|La Bamba
 1987|Glenn Medeiros|Nothing's Gonna Change My Love For You
-1987|Pretty Poison|Catch Me (I'm Falling) (From The Film "Hiding Out")`.split("\n").map(l=>{const[y,a,t]=l.split("|");return{y:+y,a,t}});
+1987|Pretty Poison|Catch Me (I'm Falling) (From The Film "Hiding Out")
+2026|Ayliva|Renn!
+2026|Lacazette & Jazeek|CDY
+2026|BTS|Swim
+2026|Tame Impala|Dracula
+2026|Dara|Bangaranga
+2026|Helene Fischer|Heute Nacht
+2026|Taylor Swift|I Knew It, I Knew You
+2026|KitschKrieg, Blumengarten & Shirin David|Gut genug
+2026|Shakira & Burna Boy|Dai Dai
+2026|Taylor Swift|Patient Zero
+2026|Druckluft|Karnevalsmaus
+2026|Bruno Mars|I Just Might
+2026|Bruno Mars|Risk It All
+2026|Olivia Rodrigo|Drop Dead
+2026|Olivia Rodrigo|Stupid Song
+2026|Zara Larsson|Midnight Sun
+2026|PinkPantheress & Zara Larsson|Stateside
+2026|Ariana Grande|Hate That I Made You Love Me
+2026|Raye|Where Is My Husband!
+2026|Harry Styles|Aperture
+2026|Harry Styles|American Girls
+2026|Noah Kahan|The Great Divide
+2026|Sam Fender & Olivia Dean|Rein Me In
+2026|Drake|Janice STFU
+2026|Sienna Spiro|Die on This Hill
+2026|Luke Combs|Sleepless in a Hotel Room
+2026|Gracie Abrams|Hit the Wall
+2026|Stella Lefty|Boston
+2026|Bella Kay|Iloveitiloveitiloveit`.split("\n").map(l=>{const[y,a,t]=l.split("|");return{y:+y,a,t}});
 function findSong(s){return new Promise(res=>{const n="cb"+Math.random().toString(36).slice(2),e=document.createElement("script");
 const done=v=>{clearTimeout(to);window[n]=()=>{};e.remove();res(v)};const to=setTimeout(()=>done(null),7000);
 const k=x=>x.toLowerCase().replace(/[^a-z0-9äöü]/g,"");
