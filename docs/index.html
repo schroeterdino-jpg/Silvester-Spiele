@@ -110,6 +110,10 @@ const GAMES={
    if(d.stage!=="type"){A.innerHTML=`<p>Das war:</p><h1>${esc(d.title||"")}</h1><p>${esc(d.artist||"")}</p><p>📺 Schau auf den Fernseher</p>`;return}
    A.innerHTML=`<h1>🎵 Welches Lied?</h1><input id="ti" maxlength="60" autocomplete="off" placeholder="Titel"><input id="ar" maxlength="60" autocomplete="off" placeholder="Interpret"><button id="ok">Abschicken</button>`;
    const send=()=>{const t=$("ti").value.trim(),a=$("ar").value.trim();if(!t&&!a)return;const msg={t:"in",rid,title:t,artist:a};tx({...msg});wait("Abgeschickt!",esc(t)+" · "+esc(a))};$("ok").onclick=send;$("ar").onkeydown=e=>{if(e.key==="Enter")send()}},
+ eher(){const rid=S.rid,d=S.d;
+   if(d.stage!=="vote"){A.innerHTML=`<p>${esc(d.q||"")}</p><h1>${esc(d.win||"")}</h1><p>📺 Schau auf den Fernseher</p>`;return}
+   A.innerHTML=`<p style="font-size:24px"><b>${esc(d.q)}</b></p><div id="o">${d.names.map(n=>`<button class="blue" data-v="${esc(n[0])}">${esc(n[1])}</button>`).join("")}</div>`;
+   A.querySelectorAll("#o button").forEach(b=>b.onclick=()=>{tx({t:"in",rid,v:b.dataset.v});wait("Abgestimmt!",esc(b.textContent))})},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};

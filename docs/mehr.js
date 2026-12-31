@@ -38,3 +38,62 @@ H.kids={start(){this.n=0;this.gain={};this.task()},
     $("st").innerHTML=right.length?"🎉 "+right.map(p=>`<b style="color:${p.col}">${esc(p.n)}</b>`).join(", "):"Keiner!";beep(1046,.3,"triangle",.15);
     later(()=>{if(++this.n<9)return this.task();const l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
       result(l.length?`🧸 ${esc(l[0][0].n)} gewinnt den Kinder-Blitz!`:"Ende",l,null)},2800)}};
+
+// Wer wuerde eher ...?
+TITLES.eher=["🤔 Wer würde eher …?","Stimmt geheim für eine Person. Wer so tippt wie die Mehrheit, bekommt Punkte."];
+const EHER=`heute noch vor Mitternacht einschlafen
+morgen mit dem größten Kater aufwachen
+beim Karaoke nicht mehr vom Mikrofon wegzubekommen sein
+auf dem Tisch tanzen
+die Neujahrsvorsätze schon am 2. Januar brechen
+im Lotto gewinnen und niemandem davon erzählen
+im Lotto gewinnen und alles in einer Woche ausgeben
+sich im eigenen Wohnort verlaufen
+drei Stunden zu spät kommen und sagen: Ich war pünktlich
+bei einem Horrorfilm als Erster schreien
+heimlich den letzten Berliner essen
+eine Sprachnachricht von zehn Minuten schicken
+das Handy im Kühlschrank wiederfinden
+ohne Navi nie ankommen
+beim Brettspiel schummeln
+nach einer verlorenen Runde beleidigt sein
+spontan nach Mallorca auswandern
+bei einer Zombie-Invasion als Erster überleben
+bei einer Zombie-Invasion als Erster erwischt werden
+berühmt werden
+in einer Quizshow die Million gewinnen
+beim Kochen die Küche abfackeln
+mit einem Fremden sofort beste Freunde werden
+über einen eigenen Witz am lautesten lachen
+im Stehen einschlafen
+beim Lügen sofort rot werden
+alles im Internet bestellen und wieder zurückschicken
+für ein Schnäppchen nachts Schlange stehen
+den Urlaubskoffer erst am Abreisetag packen
+beim Grillen alles besser wissen
+heimlich eine Folge der gemeinsamen Serie weiterschauen
+mit dem Haustier ernsthafte Gespräche führen
+beim Tanzen die wildesten Moves zeigen
+Bürgermeister werden
+eine Spinne laut schreiend dem Partner überlassen
+das Feuerwerk falsch herum anzünden
+beim Bleigießen die verrückteste Deutung haben
+die Rechnung für alle übernehmen
+im Supermarkt genau das Eine vergessen
+auf einer einsamen Insel am längsten durchhalten`.split("\n");
+let eherUsed=[];
+H.eher={start(){if(active().length<3){alert("Dafür braucht man mindestens 3 Spieler.");return}this.n=0;this.gain={};this.ask()},
+  ask(){clear();let f=EHER.filter(x=>!eherUsed.includes(x));if(!f.length){eherUsed=[];f=EHER}const q="Wer würde eher "+f[Math.floor(Math.random()*f.length)]+"?";eherUsed.push(q.slice(15,-1));
+    R={q,votes:{},open:true};play({stage:"vote",q,n:this.n,names:active().map(p=>[p.id,p.n])});
+    A.innerHTML=`<p>Frage ${this.n+1} von 10</p><h1 style="font-size:8vmin;max-width:90%">${esc(q)}</h1><p id="st">Stimmt auf dem Handy ab!</p>`;
+    B.innerHTML=`<button onclick="H.eher.solve()">Auflösen</button>`+stopBtn;beep(660,.2,"triangle",.12);later(()=>this.solve(),30000)},
+  input(p,m){if(!R.open||R.votes[p.id]||!byId(m.v))return;R.votes[p.id]=m.v;beep(800,.06);const n=Object.keys(R.votes).length;if($("st"))$("st").textContent=n+" haben abgestimmt";
+    if(active().every(q=>R.votes[q.id]))later(()=>this.solve(),600)},
+  solve(){if(!R.open)return;R.open=false;clear();const c={};for(const v of Object.values(R.votes))c[v]=(c[v]||0)+1;
+    const l=Object.keys(c).filter(byId).sort((a,b)=>c[b]-c[a]),top=c[l[0]]||0,win=l.filter(id=>c[id]===top);
+    for(const id in R.votes)if(win.includes(R.votes[id]))this.gain[id]=(this.gain[id]||0)+50;
+    play({stage:"wait",q:R.q,win:win.map(id=>byId(id).n).join(" und ")});this.n++;
+    A.innerHTML=`<p style="max-width:90%">${esc(R.q)}</p><h1 style="font-size:11vmin">${win.length?win.map(id=>esc(byId(id).n)).join(" und "):"Keine Stimmen"}</h1><div class="board">${l.map(id=>{const p=byId(id);return`<div style="color:${p.col}"><span>${esc(p.n)}</span><span>${"●".repeat(c[id])} ${c[id]}</span></div>`}).join("")}</div>`;
+    beep(1046,.4,"triangle",.15);B.innerHTML=(this.n<10?`<button onclick="H.eher.ask()">Weiter ▶</button><button class="dim" onclick="H.eher.finish()">🏁 Jetzt werten</button>`:`<button onclick="H.eher.finish()">Punkte ▶</button>`)+stopBtn},
+  finish(){ph="play";const l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
+    result(l.length?`🤔 ${esc(l[0][0].n)} kennt euch am besten!`:"Keine Punkte",l,null)}};
