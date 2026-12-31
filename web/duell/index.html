@@ -100,7 +100,7 @@ return ks.findIndex(l=>l.some(y=>y.length>=5&&(near(x,y)||words.some(w=>near(w,y
 function send(){const e=$("in");if(!e)return;const t=e.value;if(!norm(t))return;shut();check(t,match(t))}
 function check(t,k){if(state!="play"&&state!="steal")return;state=state=="steal"?"checkS":"check";$("btns").innerHTML="";$("info").innerHTML=`<span id="pot">„${t.replace(/[<>&]/g,"")}“</span><span>Ist es dabei? …</span>`;
 [0,1,2,3].forEach(i=>tone(180+i*25,.12,i*.18,"triangle",.3));later(()=>judge(k),1100)}
-function listen(){if(state!="play"&&state!="steal")return;if(voice)voice.pause();if(!window.Upd||!Upd.listen){ask();return}Upd.listen(q.q)}
+function listen(){if(state!="play"&&state!="steal")return;if(voice)voice.pause();if(!window.Upd||!Upd.listen){document.body.insertAdjacentHTML("beforeend",`<div id="ov"><h2>🎤 Dafür fehlt die neue App</h2><p>Bitte die neue Silvester-Spiele-Datei installieren. Der Update-Knopf reicht nicht.</p><div>${btn("Zurück","shut()","dim")}${btn("✏️ Tippen","shut();ask()")}</div></div>`);return}Upd.listen(q.q)}
 function heard(list){if(state!="play"&&state!="steal")return;shut();if(!list||!list.length)return;
 for(const t of list){const k=match(t);if(k>=0&&!open[k])return check(t,k)}
 const t=list[0],k=match(t);if(k>=0)return check(t,k);

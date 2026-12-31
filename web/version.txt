@@ -1,4 +1,4 @@
-7
+8
 20940e68ce183e0e142b16142f955009cb8edd3b blitz/index.html
 7077c556f75a0515ac5718effcce4ab7367a5775 blitz/v/0.mp3
 44b412027d0b3c703c91b9e8459db804b7eb525c blitz/v/1.mp3
@@ -310,7 +310,7 @@ dd44879f7fb91f149e9f7e9a7bd7656e293f8c94 blitz/v/97.mp3
 bf08119ff0c5eecef93deeabb8c867e28143cfa6 blitz/v/98.mp3
 db10232bf0b02ae8c03f1638f7e6f290c4c4ecd6 blitz/v/99.mp3
 6b13aebabf91516abe8aee2d1d263260b241364c bombe/index.html
-619ef1882dfc25b8cae10f3c6dda8c20acb64c8c duell/index.html
+2f36191ddc3a0ff07a3975229205e38579e2c4cc duell/index.html
 bdf3d393528f7fa9cdeb476cd6d9f7d34e8e790c duell/v/a0_0.mp3
 6cd3e6c4985941a9efbc41dcdd6ab995b17df8f8 duell/v/a0_1.mp3
 5165cbed5b348661f62178801de05d911e807455 duell/v/a0_2.mp3
