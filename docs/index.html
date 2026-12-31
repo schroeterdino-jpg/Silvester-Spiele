@@ -133,6 +133,19 @@ const GAMES={
    if(d.stage==="wait"){const m=(d.res||[]).find(x=>x[0]===ID);A.innerHTML=`<p>Ziel: ${d.goal|0} s</p><h1>${m?(m[1]/1000).toFixed(2).replace(".",",")+" s":"Nicht gestoppt"}</h1>`;return}
    const t0=performance.now();A.innerHTML=`<h1>Stopp bei ${d.goal|0} Sekunden</h1><button id="b" class="big" style="background:#e8232a;color:#fff">STOPP</button>`;beep(880,.3);if(navigator.vibrate)navigator.vibrate(200);
    let done=false;press($("b"),()=>{if(done)return;done=true;const ms=Math.round(performance.now()-t0);tx({t:"in",rid,ms});every(()=>tx({t:"in",rid,ms}),2000);wait("Gestoppt!","Gleich siehst du deine Zeit.")})},
+ koenig(){const rid=S.rid,d=S.d;
+   if(d.stage==="written")return wait(esc(d.msg||""));
+   if(d.who!==ID)return wait('<span style="color:'+esc(d.col)+'">'+esc(d.name)+"</span> würfelt","");
+   const held=[...d.held],P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]},can=d.left<3&&d.left>0&&d.stage==="roll";
+   A.innerHTML=`<h1 style="font-size:24px">Du bist dran!</h1><div style="display:flex;gap:2vw">${d.d.map((v,i)=>`<div class="pd" data-i="${i}" style="width:17vw;height:17vw;max-width:76px;max-height:76px;border-radius:14px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px">${[0,1,2,3,4,5,6,7,8].map(k=>`<i style="margin:auto;width:70%;aspect-ratio:1;border-radius:50%;background:${d.left<3&&P[v].includes(k)?"#12052e":"transparent"}"></i>`).join("")}</div>`).join("")}</div>
+     <p style="font-size:14px;min-height:18px">${can?"Tippe die Würfel an, die du behalten willst.":d.stage==="rolling"?"Die Würfel rollen …":""}</p>
+     ${d.left?`<button id="r" style="font-size:28px" ${d.stage==="roll"?"":"disabled"}>🎲 Würfeln (${d.left|0})</button>`:""}
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%">${d.stage==="roll"?d.opts.map(o=>`<button class="${o[2]?"blue":"dim"}" data-c="${o[0]|0}" style="margin:0;font-size:15px;border-radius:12px;padding:9px 4px">${esc(o[1])}: <b>${o[2]|0}</b></button>`).join(""):""}</div>`;
+   const paint=()=>A.querySelectorAll(".pd").forEach((e,i)=>{e.style.background=held[i]?"#ffd23c":"#fff";e.style.boxShadow=held[i]?"0 0 14px #ffd23c":"none"});paint();
+   if(can)A.querySelectorAll(".pd").forEach(e=>press(e,()=>{held[+e.dataset.i]^=1;paint();tx({t:"in",rid,a:"hold",held})}));
+   if($("r"))$("r").onclick=()=>{$("r").disabled=true;tx({t:"in",rid,a:"roll",held})};
+   let sure=null;A.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{if(sure!==b){if(sure)sure.style.outline="";sure=b;b.style.outline="4px solid #ffd23c";return}tx({t:"in",rid,a:"write",i:+b.dataset.c});wait("Eingetragen!")});
+   if(d.opts.length&&d.stage==="roll")A.insertAdjacentHTML("beforeend",'<p style="font-size:13px">Feld zweimal antippen zum Eintragen</p>')},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
