@@ -114,6 +114,10 @@ const GAMES={
    if(d.stage!=="vote"){A.innerHTML=`<p>${esc(d.q||"")}</p><h1>${esc(d.win||"")}</h1><p>📺 Schau auf den Fernseher</p>`;return}
    A.innerHTML=`<p style="font-size:24px"><b>${esc(d.q)}</b></p><div id="o">${d.names.map(n=>`<button class="blue" data-v="${esc(n[0])}">${esc(n[1])}</button>`).join("")}</div>`;
    A.querySelectorAll("#o button").forEach(b=>b.onclick=()=>{tx({t:"in",rid,v:b.dataset.v});wait("Abgestimmt!",esc(b.textContent))})},
+ emoji(){const rid=S.rid,d=S.d;
+   if(d.stage!=="type"){const ok=(d.right||[]).includes(ID);A.innerHTML=`<div style="font-size:90px">${ok?"🎉":"🙂"}</div><h1>${esc(d.title||"")}</h1>`;return}
+   A.innerHTML=`<div style="font-size:64px">${esc(d.e)}</div><input id="w" maxlength="50" autocomplete="off" placeholder="Filmtitel"><button id="ok">Raten</button><p id="h"></p>`;
+   const send=()=>{const v=$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});$("h").textContent="Geraten: "+v+" · Stimmt es, zählt der Fernseher dich mit. Sonst nochmal raten.";$("w").value=""};$("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()}},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};

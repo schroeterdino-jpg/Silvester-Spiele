@@ -97,3 +97,67 @@ H.eher={start(){if(active().length<3){alert("Dafür braucht man mindestens 3 Spi
     beep(1046,.4,"triangle",.15);B.innerHTML=(this.n<10?`<button onclick="H.eher.ask()">Weiter ▶</button><button class="dim" onclick="H.eher.finish()">🏁 Jetzt werten</button>`:`<button onclick="H.eher.finish()">Punkte ▶</button>`)+stopBtn},
   finish(){ph="play";const l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
     result(l.length?`🤔 ${esc(l[0][0].n)} kennt euch am besten!`:"Keine Punkte",l,null)}};
+
+// Emoji-Filmraetsel
+TITLES.emoji=["🍿 Emoji-Filmrätsel","Welcher Film ist das? Tippe den Titel ins Handy. Wer schnell ist, bekommt mehr."];
+const FILME=`🚢🧊💔|Titanic
+🦁👑|Der König der Löwen|The Lion King
+❄️👸⛄|Die Eiskönigin|Frozen|Eiskönigin
+🕷️👨|Spider-Man|Spiderman
+🦇👨🌃|Batman
+👻🚫🔫|Ghostbusters
+🦈🌊😱|Der weiße Hai|Jaws
+🔍🐠🌊|Findet Nemo
+🧙‍♂️⚡👓|Harry Potter
+💍🌋🧝|Der Herr der Ringe|Herr der Ringe
+🦖🏝️🚙|Jurassic Park
+👽🚲🌕|E.T.|ET|E.T. Der Außerirdische
+🏠🎈👴|Oben|Up
+🐀👨‍🍳🇫🇷|Ratatouille
+🤠🚀🧸|Toy Story
+👹🫏👸|Shrek
+🥊🏃🇺🇸|Rocky
+🚗⚡⏰|Zurück in die Zukunft|Back to the Future
+👨‍👦🏠🎄🔨|Kevin allein zu Haus|Kevin - Allein zu Haus|Home Alone
+🕺💃🍉|Dirty Dancing
+🏴‍☠️⚓🦜|Fluch der Karibik|Pirates of the Caribbean
+🤖🌱🗑️|WALL-E|Walle|Wall E
+🧞‍♂️🪔🐒|Aladdin
+🌹🫖🐺|Die Schöne und das Biest|Beauty and the Beast
+🐒🏙️🍌|King Kong
+💊🕶️💻|Matrix|The Matrix
+🏃‍♂️🍫🪶|Forrest Gump
+👠🌆💳|Pretty Woman
+🧊🐿️🌰|Ice Age
+🐼🥋🍜|Kung Fu Panda
+👨‍🚀🪐⏳|Interstellar
+🍫🏭🎩|Charlie und die Schokoladenfabrik
+🐘👂🎪|Dumbo
+🌊🛶🌺|Vaiana|Moana
+💀🎸🇲🇽|Coco
+😀😢😡🧠|Alles steht Kopf|Inside Out
+🔫🤵🌹🐎|Der Pate|The Godfather
+✈️🕶️🔥|Top Gun
+🟦👽🌳|Avatar
+👱‍♀️🎀🚗💖|Barbie
+🤡🎈🌧️|Es|It
+🐺💰🏢|The Wolf of Wall Street|Wolf of Wall Street
+👨‍🔧🍄🐢|Super Mario Bros|Super Mario|Der Super Mario Bros Film
+🐶🐶🍝|Susi und Strolch
+🧓🎒🗺️🤠🐍|Indiana Jones`.split("\n").map(l=>{const[e,...t]=l.split("|");return{e,t}});
+let filmUsed=[];
+H.emoji={start(){this.n=0;this.gain={};this.ask()},
+  ask(){clear();let f=FILME.filter(x=>!filmUsed.includes(x));if(!f.length){filmUsed=[];f=FILME}const q=f[Math.floor(Math.random()*f.length)];filmUsed.push(q);
+    R={q,ans:{},right:[],open:true};play({stage:"type",e:q.e,n:this.n});let left=40;
+    A.innerHTML=`<p>Film ${this.n+1} von 10 · <span id="t">40</span> s</p><div style="font-size:24vmin;line-height:1.3">${q.e}</div><p id="st">Welcher Film ist das?</p>`;
+    B.innerHTML=`<button onclick="H.emoji.solve()">Auflösen</button>`+stopBtn;beep(660,.2,"triangle",.12);every(()=>{left--;if($("t"))$("t").textContent=Math.max(0,left);if(left<=0)this.solve()},1000)},
+  input(p,m){if(!R.open||R.right.includes(p)||typeof m.w!=="string")return;const g=norm(m.w);
+    const ok=R.q.t.some(t=>{const x=norm(t),y=norm(t.replace(/^(der|die|das|the) /i,""));return g===x||g===y||(x.length>5&&(dist(g,x)<=Math.floor(x.length/6)||dist(g,y)<=Math.floor(y.length/6)))});
+    R.ans[p.id]=ok;if(ok){R.right.push(p);beep(1046,.15,"triangle")}else beep(200,.08);
+    const n=R.right.length;if($("st"))$("st").textContent=n+" haben es richtig";if(active().every(q=>R.right.includes(q)))later(()=>this.solve(),600)},
+  solve(){if(!R.open)return;R.open=false;clear();R.right.forEach((p,i)=>this.gain[p.id]=(this.gain[p.id]||0)+Math.max(40,100-i*20));
+    play({stage:"wait",title:R.q.t[0],right:R.right.map(p=>p.id)});this.n++;
+    A.innerHTML=`<div style="font-size:14vmin">${R.q.e}</div><h1 style="font-size:10vmin">${esc(R.q.t[0])}</h1><p>${R.right.length?"Richtig: "+R.right.map(p=>`<b style="color:${p.col}">${esc(p.n)}</b>`).join(", "):"Keiner hat es erraten!"}</p>`;beep(880,.3,"triangle",.12);
+    B.innerHTML=(this.n<10?`<button onclick="H.emoji.ask()">Weiter ▶</button><button class="dim" onclick="H.emoji.finish()">🏁 Jetzt werten</button>`:`<button onclick="H.emoji.finish()">Punkte ▶</button>`)+stopBtn},
+  finish(){ph="play";const l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
+    result(l.length?`🍿 ${esc(l[0][0].n)} ist der Filmprofi!`:"Keine Punkte",l,null)}};
