@@ -102,10 +102,10 @@ function check(t,k){if(state!="play"&&state!="steal")return;state=state=="steal"
 [0,1,2,3].forEach(i=>tone(180+i*25,.12,i*.18,"triangle",.3));later(()=>judge(k),1100)}
 function listen(){if(state!="play"&&state!="steal")return;if(voice)voice.pause();if(!window.Upd||!Upd.listen){document.body.insertAdjacentHTML("beforeend",`<div id="ov"><h2>🎤 Dafür fehlt die neue App</h2><p>Bitte die neue Silvester-Spiele-Datei installieren. Der Update-Knopf reicht nicht.</p><div>${btn("Zurück","shut()","dim")}${btn("✏️ Tippen","shut();ask()")}</div></div>`);return}Upd.listen(q.q)}
 function heard(list){if(state!="play"&&state!="steal")return;shut();if(!list||!list.length)return;
-for(const t of list){const k=match(t);if(k>=0&&!open[k])return check(t,k)}
-const t=list[0],k=match(t);if(k>=0)return check(t,k);
-const bn=$("bn");if(bn)bn.remove();
-document.body.insertAdjacentHTML("beforeend",`<div id="ov"><p>Ich habe verstanden:</p><h2>„${t.replace(/[<>&]/g,"")}“</h2><p>Das steht nicht auf der Tafel.</p><div>${btn("🎤 Nochmal","shut();listen()","blue")}${btn("✏️ Tippen","shut();ask()")}${btn("✖ Zählt als Fehler","shut();miss()","dim")}</div></div>`)}
+const bn=$("bn");if(bn)bn.remove();G_heard=list[0];
+document.body.insertAdjacentHTML("beforeend",`<div id="ov"><p>Ich habe verstanden:</p><h2 style="font-size:13vh">„${list[0].replace(/[<>&]/g,"")}“</h2><div>${btn("✔ Prüfen","useHeard()","blue")}${btn("🎤 Nochmal","shut();listen()")}${btn("✏️ Tippen","shut();ask()","dim")}</div></div>`)}
+let G_heard="";
+function useHeard(){if(!$("ov"))return;shut();check(G_heard,match(G_heard))}
 function show(i){open[i]=true;const e=$("a"+i);e.classList.add("open","glow");flipS();later(()=>e.classList.remove("glow"),1200)}
 function judge(k){const steal=state=="checkS";state=steal?"steal":"play";
 if(k>=0&&open[k]){buzz();panel();$("info").insertAdjacentHTML("beforeend",`<span>„${q.a[k].name}“ ist schon offen!</span>`);return}
