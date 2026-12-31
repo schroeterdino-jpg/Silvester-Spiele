@@ -118,6 +118,12 @@ const GAMES={
    if(d.stage!=="type"){const ok=(d.right||[]).includes(ID);A.innerHTML=`<div style="font-size:90px">${ok?"🎉":"🙂"}</div><h1>${esc(d.title||"")}</h1>`;return}
    A.innerHTML=`<div style="font-size:64px">${esc(d.e)}</div><input id="w" maxlength="50" autocomplete="off" placeholder="Filmtitel"><button id="ok">Raten</button><p id="h"></p>`;
    const send=()=>{const v=$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});$("h").textContent="Geraten: "+v+" · Stimmt es, zählt der Fernseher dich mit. Sonst nochmal raten.";$("w").value=""};$("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()}},
+ zeig(){const rid=S.rid,d=S.d;
+   if(d.stage==="wait")return wait("Zeit um!",(d.got|0)+" erraten");
+   if(d.who!==ID)return wait(esc(d.icon)+" "+esc(d.name)+" ist dran","Dein Team ruft laut, wenn du dran bist mit Raten!");
+   if(d.stage==="ready"){A.innerHTML=`<div style="font-size:80px">${esc(d.icon)}</div><h1>${esc(d.art)}</h1><p>${esc(d.hint)}</p><button id="g" class="big">Los!</button>`;if(navigator.vibrate)navigator.vibrate(300);beep(880,.2);$("g").onclick=()=>{tx({t:"in",rid,go:1});$("g").textContent="…"};return}
+   A.innerHTML=`<div>${esc(d.icon)} ${esc(d.hint)}</div><div style="font-size:34px;font-weight:900;color:#ffe14d">${esc(d.word)}</div>${d.mode==="m"?'<canvas id="cv" width="800" height="600" style="width:min(94vw,56vh*1.33)"></canvas><button id="x" class="dim" style="font-size:16px">Alles löschen</button>':""}<div><button id="ok" style="font-size:28px">✔ Erraten</button><button id="sk" class="blue">Weiter</button></div>`;
+   if(d.mode==="m")pad(rid);for(const[i,v]of[["ok","ok"],["sk","skip"]])$(i).onclick=()=>{$("ok").disabled=$("sk").disabled=true;tx({t:"in",rid,a:v})}},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};

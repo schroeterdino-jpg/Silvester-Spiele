@@ -161,3 +161,36 @@ H.emoji={start(){this.n=0;this.gain={};this.ask()},
     B.innerHTML=(this.n<10?`<button onclick="H.emoji.ask()">Weiter ▶</button><button class="dim" onclick="H.emoji.finish()">🏁 Jetzt werten</button>`:`<button onclick="H.emoji.finish()">Punkte ▶</button>`)+stopBtn},
   finish(){ph="play";const l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
     result(l.length?`🍿 ${esc(l[0][0].n)} ist der Filmprofi!`:"Keine Punkte",l,null)}};
+
+// Zeig's mir! - Pantomime, Erklaeren, Malen
+TITLES.zeig=["🎭 Zeig's mir!","Zwei Teams. Einer macht vor, erklärt oder malt – sein Team ruft die Lösung. 60 Sekunden!"];
+const ZW={p:["Frosch|Zähne putzen|Elefant|Fußball spielen|Schwimmen|Huhn|Schlafen|Affe|Auto fahren|Regenschirm|Katze|Trommeln|Eis essen|Schneeball werfen|Pinguin|Angeln|Duschen|Känguru|Roboter|Fliegen wie ein Vogel",
+    "Fallschirmsprung|Zahnarzt|Bauchtanz|Heiratsantrag|Ikea-Schrank aufbauen|Kater am Neujahrsmorgen|Einparken|Surfen|Bowling|Dirigent|Fliesen legen|Stau|Boxkampf|Model auf dem Laufsteg|Feuerwerk anzünden|Yoga|Flugbegleiterin|Schlafwandler|Karaoke|Rasen mähen"],
+  e:["Banane|Schule|Geburtstag|Zoo|Schnee|Feuerwehr|Spielplatz|Pizza|Zahnbürste|Weihnachtsmann|Kindergarten|Fahrrad|Kuchen|Löwe|Badewanne|Sandburg|Ampel|Rutsche|Kuscheltier|Regenbogen",
+    "Steuererklärung|Muskelkater|Schwiegermutter|Fernbedienung|Glühwein|Lottogewinn|Schnarchen|Neujahrsvorsatz|Raclette|Blitzer|Überstunden|Brückentag|Sonnenbrand|Flitterwochen|Ohrwurm|Kühlschrank|Wunderkerze|Stammtisch|Mietvertrag|Gartenzwerg"],
+  m:["Haus|Sonne|Fisch|Schneemann|Baum|Ball|Katze|Auto|Blume|Stern|Schiff|Apfel|Rakete|Elefant|Eis|Brille|Schmetterling|Kuchen|Mond|Herz",
+    "Leuchtturm|Zahnbürste|Feuerwerk|Sektglas|Kamel|Windmühle|Gitarre|Hubschrauber|Vulkan|Hängematte|Kaktus|Staubsauger|Angler|Riesenrad|Schornsteinfeger|Hufeisen|Glücksschwein|Kleeblatt|Dudelsack|Achterbahn"]};
+const ZA={p:["🎭","Pantomime","Mach es vor – ohne Worte und Geräusche!"],e:["🗣️","Erklären","Beschreibe es, ohne das Wort zu sagen!"],m:["🎨","Malen","Male es – keine Buchstaben, keine Zahlen!"]};
+let zeigUsed=[];
+H.zeig={opts:[["Los, für Kinder",0],["Los, für Erwachsene",1]],
+  start(lvl){const on=active();if(on.length<2){alert("Dafür braucht man mindestens 2 Spieler.");return}teams=true;
+    if([0,1].some(t=>!on.some(p=>p.team===t)))on.forEach((p,i)=>p.team=i%2);save();
+    this.lvl=lvl;this.n=0;this.total=2*Math.max(...[0,1].map(t=>on.filter(p=>p.team===t).length));this.hits=[0,0];this.gain={};this.idx=[0,0];this.turn()},
+  turn(){clear();const t=this.n%2,l=active().filter(p=>p.team===t),list=l.length?l:P.filter(p=>p.team===t);if(!list.length)return this.finish();
+    const p=list[this.idx[t]++%list.length],mode="pem"[Math.floor(Math.random()*3)];R={stage:"ready",who:p,mode,got:0};
+    play({stage:"ready",who:p.id,name:p.n,mode,icon:ZA[mode][0],art:ZA[mode][1],hint:ZA[mode][2]});
+    A.innerHTML=`<p>Zug ${this.n+1} von ${this.total}</p><h1 style="font-size:10vmin;color:${t?"#35d6ff":"#ff3cac"}">${esc(p.n)} ist dran</h1><div style="font-size:20vmin">${ZA[mode][0]}</div><h1>${ZA[mode][1]}</h1><p>${TN[t]} rät</p>`;beep(660,.2,"triangle",.12);beep(880,.3,"triangle",.12,.2)},
+  word(){const key=R.mode+this.lvl,all=ZW[R.mode][this.lvl].split("|");let f=all.filter(w=>!zeigUsed.includes(key+w));if(!f.length){zeigUsed=zeigUsed.filter(x=>!x.startsWith(key));f=all}
+    const w=f[Math.floor(Math.random()*f.length)];zeigUsed.push(key+w);R.word=w;const p=R.who,a=ZA[R.mode];
+    play({stage:"go",who:p.id,name:p.n,mode:R.mode,icon:a[0],art:a[1],hint:a[2],word:w,got:R.got});const c=$("cv");if(c)c.getContext("2d").clearRect(0,0,800,600)},
+  go(){R.stage="go";let left=60;const t=R.who.team,a=ZA[R.mode];
+    A.innerHTML=`<p><b style="color:${t?"#35d6ff":"#ff3cac"}">${esc(R.who.n)}</b> · ${a[0]} ${a[1]} · <span id="t" style="font-weight:900">60</span> s</p>${R.mode==="m"?'<canvas id="cv" width="800" height="600"></canvas>':`<div style="font-size:30vmin">${a[0]}</div>`}<h1 id="hit">Erraten: 0</h1>`;
+    this.word();every(()=>{left--;if($("t"))$("t").textContent=Math.max(0,left);if(left<=5&&left>0)beep(600,.08);if(left<=0)this.over()},1000)},
+  input(p,m){if(p.id!==R.who.id)return;if(R.stage==="ready"){if(m.go)this.go();return}if(R.stage!=="go")return;
+    if(m.a==="ok"){R.got++;$("hit").textContent="Erraten: "+R.got;beep(1046,.2,"triangle",.15);this.word()}else if(m.a==="skip"){beep(200,.15);this.word()}
+    else{const c=$("cv");if(!c)return;const g=c.getContext("2d");if(m.clr)g.clearRect(0,0,800,600);if(Array.isArray(m.seg)){g.lineWidth=7;g.lineCap="round";for(const s of m.seg.slice(0,200)){if(!Array.isArray(s))continue;g.beginPath();g.moveTo(+s[0],+s[1]);g.lineTo(+s[2],+s[3]);g.stroke()}}}},
+  over(){clear();R.stage="over";const p=R.who;this.hits[p.team]+=R.got;this.gain[p.id]=(this.gain[p.id]||0)+R.got*50;this.n++;play({stage:"wait",got:R.got});beep(150,.7,"sawtooth",.2);
+    A.innerHTML=`<h1>⏰ Zeit um!</h1><p>${esc(p.n)}: ${R.got} erraten</p><p>Offen war: <b>${esc(R.word)}</b></p><h1 style="font-size:10vmin"><span style="color:#ff3cac">${this.hits[0]}</span> : <span style="color:#35d6ff">${this.hits[1]}</span></h1>`;
+    B.innerHTML=(this.n<this.total?`<button onclick="H.zeig.turn()">Weiter ▶</button><button class="dim" onclick="H.zeig.finish()">🏁 Jetzt werten</button>`:`<button onclick="H.zeig.finish()">Punkte ▶</button>`)+stopBtn},
+  finish(){ph="play";const [a,b]=this.hits,l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((x,y)=>y[1]-x[1]);
+    result(a===b?"🎭 Unentschieden!":`🎭 ${TN[a>b?0:1]} gewinnt!`,l,null)}};
