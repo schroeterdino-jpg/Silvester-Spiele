@@ -260,3 +260,20 @@ H.quiz={opts:[["Los, für Kinder",0],["Los, für Erwachsene",1]],
     B.innerHTML=(this.n<10?`<button onclick="H.quiz.ask()">Weiter ▶</button><button class="dim" onclick="H.quiz.finish()">🏁 Jetzt werten</button>`:`<button onclick="H.quiz.finish()">Punkte ▶</button>`)+stopBtn},
   finish(){ph="play";const l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
     result(l.length?`🎆 ${esc(l[0][0].n)} gewinnt das Quiz!`:"Keine Punkte",l,null)}};
+
+// Stopp-Uhr im Kopf
+TITLES.stopp=["⏱️ Stopp bei 10","Wenn es losgeht, zähl im Kopf und drück STOPP genau bei der Zielzeit. Keine Uhr!"];
+H.stopp={start(){this.n=0;this.gain={};this.go()},
+  go(){clear();const goal=[10,7,15][this.n];R={goal,ms:{},open:false};play({stage:"ready",goal,n:this.n});let c=3;
+    const f=()=>{A.innerHTML=`<p>Runde ${this.n+1} von 3 · Ziel: <b>${goal} Sekunden</b></p><h1 style="font-size:30vmin">${c}</h1>`;beep(440,.15)};f();
+    every(()=>{if(--c>0)return f();clear();beep(880,.4);R.open=true;play({stage:"run",goal,n:this.n});
+      A.innerHTML=`<p>Runde ${this.n+1} von 3</p><h1 style="font-size:12vmin">Stopp bei ${goal} Sekunden!</h1><div style="font-size:24vmin">🤫⏱️</div><p id="st">Zähl im Kopf …</p>`;B.innerHTML=stopBtn;later(()=>this.solve(),(goal+10)*1000)},1000)},
+  input(p,m){if(!R.open||R.ms[p.id]!=null||typeof m.ms!=="number")return;R.ms[p.id]=Math.max(0,Math.min(60000,m.ms|0));beep(800,.06);const n=Object.keys(R.ms).length;if($("st"))$("st").textContent=n+" haben gestoppt";
+    if(active().every(q=>R.ms[q.id]!=null))later(()=>this.solve(),800)},
+  solve(){if(!R.open)return;R.open=false;clear();const d=id=>Math.abs(R.ms[id]-R.goal*1000),l=Object.keys(R.ms).filter(byId).sort((a,b)=>d(a)-d(b));
+    l.forEach((id,i)=>this.gain[id]=(this.gain[id]||0)+PTS(i));play({stage:"wait",goal:R.goal,n:this.n,res:l.map(id=>[id,R.ms[id]])});this.n++;
+    const z=ms=>(ms/1000).toFixed(2).replace(".",",")+" s";
+    A.innerHTML=`<h1>Ziel: ${R.goal} Sekunden</h1><div class="board">${l.map((id,i)=>{const p=byId(id);return`<div style="color:${p.col}"><span>${i?i+1+".":"🥇"} ${esc(p.n)}</span><span>${z(R.ms[id])}</span></div>`}).join("")||"<div>Keiner hat gestoppt</div>"}</div>`;beep(1046,.4,"triangle",.15);
+    B.innerHTML=(this.n<3?`<button onclick="H.stopp.go()">Weiter ▶</button>`:`<button onclick="H.stopp.finish()">Punkte ▶</button>`)+stopBtn},
+  finish(){ph="play";const l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
+    result(l.length?`⏱️ ${esc(l[0][0].n)} hat die beste innere Uhr!`:"Keine Punkte",l,null)}};
