@@ -82,7 +82,7 @@ function paintStufe(){const box=$("shand");if(!box||!S||S.g!=="stufe")return;con
   box.innerHTML=HAND.c.map((c,i)=>`<div data-i="${i}" style="border-radius:14px;${i===SEL?"transform:translateY(-10px);box-shadow:0 0 14px 4px #ffd23c":fit.includes(i)?"box-shadow:0 0 10px 3px #4dff91":""}">${skarte(c,78)}</div>`).join("");
   if(play)box.querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>{SEL=+e.dataset.i;paintStufe()});
   const a=$("akt");if(!a)return;let h="";if(play){if(HAND.can)h+=`<button data-a="lay" style="width:92%">✨ Stufe ${d.lv} ablegen</button>`;
-    const c=HAND.c[SEL];if(c){if(c[0]===7)h+=d.ziele.map(z=>`<button class="blue" data-a="skip" data-z="${z[0]}">⛔ ${esc(z[1])} aussetzen</button>`).join("");if(fit.includes(SEL))h+=`<button data-a="add">➕ Anlegen</button>`;h+=`<button class="dim" data-a="drop">Abwerfen (beendet den Zug)</button>`}else h+='<p style="font-size:14px;width:100%">Zum Abwerfen oder Anlegen erst eine Karte antippen.</p>'}
+    const c=HAND.c[SEL];if(c){if(c[0]===7)h+=d.ziele.map(z=>`<button class="blue" data-a="skip" data-z="${z[0]}">⛔ ${esc(z[1])} aussetzen</button>`).join("");if(fit.includes(SEL))h+=`<button data-a="add">➕ Anlegen</button>`;if(c[0]!==7||!d.ziele.length)h+=`<button class="dim" data-a="drop">Abwerfen (beendet den Zug)</button>`}else h+='<p style="font-size:14px;width:100%">Zum Abwerfen oder Anlegen erst eine Karte antippen.</p>'}
   a.innerHTML=h;a.querySelectorAll("button").forEach(b=>b.onclick=()=>{a.querySelectorAll("button").forEach(x=>x.disabled=true);tx({t:"in",rid:RID,seq:d.seq,a:b.dataset.a,i:SEL,z:+b.dataset.z||0});if(b.dataset.a!=="lay")SEL=-1})}
 
 const GAMES={

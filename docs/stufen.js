@@ -24,20 +24,20 @@ H.stufe={opts:[["Los, kurz (bis Stufe 4)",4],["Los, alle 8 Stufen",8]],
     R={goal,round:0,pl:on.slice(0,6).map(p=>({id:p.id,name:p.n,col:p.col,lv:1})),seq:0,first:0,msg:on.length>6?"Nur die ersten 6 spielen mit.":""};this.round()},
   round(){clear();R.round++;const d=[];for(let f=0;f<6;f++)for(let v=1;v<=15;v++)d.push([f,v]);for(let i=0;i<5;i++)d.push([6,0]);for(let i=0;i<3;i++)d.push([7,0]);
     for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}
-    R.deck=d;for(const q of R.pl){q.h=sortiere(d.splice(0,10));q.pile=[d.pop()];q.laid=null;q.skip=false}
-    R.t=R.first++%R.pl.length;this.turn()},
+    R.deck=d;for(const q of R.pl){q.h=sortiere(d.splice(0,10));q.pile=[];q.laid=null;q.skip=false}
+    R.t=R.first++%R.pl.length;let s=d.length-1;while(d[s][0]===7)s--;R.pl[(R.t+R.pl.length-1)%R.pl.length].pile.push(d.splice(s,1)[0]);this.turn()},
   who(){return R.pl[R.t]},
   draw1(){if(!R.deck.length){for(const q of R.pl)if(q.pile.length>1)R.deck.push(...q.pile.splice(0,q.pile.length-1));R.deck.sort(()=>Math.random()-.5)}return R.deck.pop()},
   groups(){return R.pl.flatMap(q=>q.laid||[])},
   hands(){if(!net||!R.pl)return;const q0=this.who();for(const q of R.pl){const mine=q===q0&&R.stage==="play";
-      net.pub("sil26/"+code+"/p/"+q.id,{hand:q.h,can:mine&&!q.laid&&!!loese(q.h,SL[q.lv-1]),fit:mine&&q.laid?q.h.map((c,i)=>this.groups().some(g=>passtAn(c,g))?i:-1).filter(i=>i>=0):[]})}},
+      net.pub("sil26/"+code+"/p/"+q.id,{hand:q.h,can:mine&&!q.laid&&!!loese(q.h,SL[q.lv-1]),fit:mine&&q.laid&&q.h.length>1?q.h.map((c,i)=>this.groups().some(g=>passtAn(c,g))?i:-1).filter(i=>i>=0):[]})}},
   turn(){const q=this.who();if(q.skip){q.skip=false;clear();R.msg=`⛔ ${q.name} muss aussetzen.`;R.stage="wait";this.pub();return later(()=>this.next(),2000)}this.send("draw")},
   pub(){R.seq++;const q=this.who();play({stage:R.stage,who:q.id,name:q.name,seq:R.seq,msg:R.msg,lv:q.lv,aufgabe:SN[q.lv-1],
       piles:R.stage==="draw"?R.pl.map((p,i)=>[i,p.name,p.pile[p.pile.length-1]||null]).filter(x=>x[2]&&x[2][0]!==7):[],
       ziele:R.stage==="play"?R.pl.map((p,i)=>[i,p.name,p===q||p.skip]).filter(x=>!x[2]).map(x=>[x[0],x[1]]):[],laidAlready:!!q.laid});this.hands();
     B.innerHTML=stopBtn+`<button class="dim" onclick="H.stufe.finish()">🏁 Jetzt werten</button>`;this.show()},
   send(stage){clear();R.stage=stage;this.pub();let s=75;every(()=>{if($("st2"))$("st2").textContent=--s;if(s<=0){clear();this.auto()}},1000)},
-  auto(){const q=this.who();if(R.stage==="draw")q.h.push(this.draw1()),sortiere(q.h);let i=q.h.length-1;while(i>0&&q.h[i][0]>5)i--;R.stage="play";R.msg=q.name+" war zu langsam.";this.drop(i)},
+  auto(){const q=this.who();R.msg="";if(R.stage==="draw")q.h.push(this.draw1()),sortiere(q.h);let i=q.h.length-1;while(i>0&&q.h[i][0]>5)i--;R.stage="play";R.msg=q.name+" war zu langsam.";this.drop(i)},
   next(){R.t=(R.t+1)%R.pl.length;this.turn()},
   drop(i){const q=this.who(),c=q.h.splice(i,1)[0];if(c)q.pile.push(c);clear();beep(500,.1,"triangle");if(!q.h.length)return this.ende(q);R.stage="wait";R.msg="";this.show();later(()=>this.next(),500)},
   input(p,m){const q=this.who();if(p.id!==q.id||m.seq!==R.seq)return;
@@ -49,12 +49,12 @@ H.stufe={opts:[["Los, kurz (bis Stufe 4)",4],["Los, alle 8 Stufen",8]],
       R.msg=`✨ ${q.name} hat Stufe ${q.lv} geschafft!`;[523,659,784,1046].forEach((f,k)=>beep(f,.25,"square",.1,k*.1));
       if(q.lv>=R.goal)return this.sieg(q);if(!q.h.length)return this.ende(q);return this.send("play")}
     const i=m.i|0,c=q.h[i];if(!c)return;
-    if(m.a==="add"){if(!q.laid)return;const g=this.groups().find(g=>passtAn(c,g));if(!g)return;q.h.splice(i,1);
+    if(m.a==="add"){if(!q.laid||q.h.length<2)return;const g=this.groups().find(g=>passtAn(c,g));if(!g)return;q.h.splice(i,1);
       if(g.typ==="S"){if(c[0]===6?g.hi<15:c[1]===g.hi+1){g.hi++;g.cards.push(c)}else{g.lo--;g.cards.unshift(c)}}else g.cards.push(c);
       beep(800,.1,"triangle");R.msg=`${q.name} legt an.`;if(!q.h.length)return this.ende(q);return this.send("play")}
     if(m.a==="skip"){const o=R.pl[m.z|0];if(c[0]!==7||!o||o===q||o.skip)return;q.h.splice(i,1);o.skip=true;clear();beep(150,.5,"sawtooth",.15);R.msg=`⛔ ${q.name} lässt ${o.name} aussetzen.`;
       if(!q.h.length){o.skip=false;return this.ende(q)}R.stage="wait";this.show();return later(()=>this.next(),1500)}
-    if(m.a==="drop")this.drop(i)},
+    if(m.a==="drop"&&!(c[0]===7&&R.pl.some(o=>o!==q&&!o.skip)))this.drop(i)},
   ende(w){clear();R.stage="wait";for(const q of R.pl)if(q.laid)q.lv+=q===w?2:1;if(w.lv>R.goal)return this.sieg(w);
     R.msg=`${w.name} hat keine Karte mehr!`;play({stage:"wait",who:"",name:"",msg:R.msg});beep(880,.5,"triangle",.15);
     A.innerHTML=`<h1>${esc(w.name)} beendet Runde ${R.round}!</h1><div class="board">${[...R.pl].sort((a,b)=>b.lv-a.lv).map(q=>`<div style="color:${q.col}"><span>${esc(q.name)}</span><span>${q.laid?"⬆ ":""}Stufe ${q.lv}</span></div>`).join("")}</div>`;
