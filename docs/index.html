@@ -24,10 +24,10 @@ function join(){const c=$("c").value.trim(),n=$("n").value.trim();if(!/^\d{4}$/.
   later(()=>{if(!S)A.innerHTML=`<h1>Kein Spiel gefunden</h1><p>Stimmt der Code? Ist der Fernseher noch an?</p><button onclick="leave()">Nochmal</button>`},12000);
 }
 function bossBar(){const b=$("boss");let h="",top=false;
-  if(S&&S.pl.some(p=>p[0]===ID)){if(S.boss===ID){top=S.ph==="play";h=(S.btns||[]).map((t,i)=>`<button class="${/Los|Weiter|Werten|Nächstes/.test(t)?"":"blue"}" onclick="cmd(${i})">${esc(t)}</button>`).join("")}
+  if(S&&S.pl.some(p=>p[0]===ID)){if(S.boss===ID){top=S.ph==="play";h=(S.btns||[]).map((t,i)=>`<button class="${/Los|Weiter|✔ Werten|Nächstes|Punkte/.test(t)?"":"blue"}" onclick="cmd(${i})">${esc(t)}</button>`).join("")}
     else if(!S.boss&&S.ph==="lobby")h=`<button class="blue" onclick="tx({t:'boss'})">👑 Ich leite das Spiel</button>`}
   b.className=top?"top":"";if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
-function cmd(i){const a=S.btns[i];if(a.includes("Abbrechen")&&!confirm("Spiel wirklich abbrechen?"))return;tx({t:"cmd",a})}
+function cmd(i){const a=S.btns[i];if(/Abbrechen|werten$/.test(a)&&!confirm("Spiel wirklich beenden?"))return;tx({t:"cmd",a})}
 function leave(){$("boss").innerHTML="";$("boss").dataset.h="";if(net)net.close();net=null;S=null;cur="";form()}
 const tx=o=>{o.id=ID;if(net)net.pub("sil26/"+code+"/h",o)};
 const hello=()=>tx({t:"join",n:name});
@@ -70,10 +70,16 @@ const GAMES={
  duell(){const rid=S.rid,d=S.d,q=`<p>${esc(d.q)}</p>`;
    if(d.stage==="buzz"){A.innerHTML=q+`<button id="b" class="big">BUZZ!</button>`;press($("b"),()=>{tx({t:"in",rid,buzz:1});beep(880,.2);$("b").textContent="✔"});return}
    if(d.stage==="open")return wait("Auflösung");
+   if(d.stage==="buzzed")return wait(d.who===ID?"🚨 Du warst zuerst!":esc(d.name)+" war zuerst!",esc(d.q));
    if(d.who!==ID)return wait(esc(d.name)+" ist dran",esc(d.q));
    beep(880,.3);if(navigator.vibrate)navigator.vibrate(300);
    A.innerHTML=`<h1>${d.stage==="steal"?"Klauen!":"Du bist dran!"}</h1>${q}<input id="w" maxlength="40" autocomplete="off" placeholder="Deine Antwort"><button id="ok">Abschicken</button>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v))};$("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()}},
+ ludo(){const rid=S.rid,d=S.d,h=`<h1 style="color:${d.col};text-shadow:none">${d.who===ID?"Du bist dran!":esc(d.name)+" ist dran"}</h1><p>${esc(d.msg||"")}</p>`;
+   if(d.who!==ID){A.innerHTML=h+"<p>📺 Schau auf den Fernseher</p>";return}
+   if(d.stage==="roll"){A.innerHTML=h+`<button id="b" class="big" style="background:${d.col}">🎲<br>Würfeln</button>`;if(navigator.vibrate)navigator.vibrate(200);beep(880,.2);press($("b"),()=>{tx({t:"in",rid,roll:1});$("b").textContent="…"});return}
+   if(d.stage==="pick"){A.innerHTML=h+d.opts.map(o=>`<button data-i="${o.i|0}" style="background:${d.col};width:92%">${esc(o.t)}</button>`).join("");A.querySelectorAll("button").forEach(b=>b.onclick=()=>{tx({t:"in",rid,fig:+b.dataset.i});wait("Figur zieht …")});return}
+   A.innerHTML=h},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};

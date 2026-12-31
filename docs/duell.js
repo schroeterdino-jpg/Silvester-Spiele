@@ -48,8 +48,11 @@ H.duell={start(){teams=true;const on=active();if(on.length<2){alert("Dafür brau
     A.innerHTML=`<p>Runde ${this.n+1} von 3${this.n===2?" · doppelte Punkte":""}</p><h1 style="font-size:6.5vmin">${esc(q.q)}</h1><div style="display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:1.5vmin;width:92%">${q.a.map(tile).join("")}</div>
       <p><b style="color:#ffe14d">${R.pot} Punkte</b> &nbsp; <span style="color:#ff5c5c">${"✖".repeat(R.strikes)}</span></p>
       <p>${esc(R.msg)}</p>${w&&left!=null?`<p><b style="color:${w.team?"#35d6ff":"#ff3cac"}">${esc(w.n)} ist dran</b> · <span id="t">${left}</span> s</p>`:left!=null?`<p><span id="t">${left}</span> s</p>`:""}`},
-  input(p,m){if(R.stage==="buzz"){if(m.buzz){beep(880,.3);R.msg=p.n+" hat gebuzzert!";this.step("first",p)}return}
+  input(p,m){if(R.stage==="buzz"){if(m.buzz)this.buzzed(p);return}
     if(p.id===R.who&&typeof m.w==="string")this.answer(m.w.slice(0,40))},
+  buzzed(p){clear();R.stage="buzzed";R.msg=p.n+" hat gebuzzert!";const c=p.team?"#35d6ff":"#ff3cac";play({stage:"buzzed",who:p.id,name:p.n,q:Q[R.i].q});
+    A.innerHTML=`<div style="font-size:12vmin">🚨</div><div style="font-size:17vmin;font-weight:900;color:${c};text-shadow:0 0 5vmin ${c}">${esc(p.n)}</div><p style="font-size:6vmin">war zuerst! · ${TN[p.team]}</p>`;
+    beep(220,.5,"sawtooth",.2);beep(440,.5,"square",.15,.12);beep(880,.6,"square",.12,.24);later(()=>this.step("first",p),3000)},
   answer(text){const p=byId(R.who);if(!p)return this.round();const t=p.team,o=1-t,q=Q[R.i];
     let k=text.trim()?match(text):-1;if(k>=0&&R.open[k])k=-1;
     if(k>=0){R.open[k]=true;R.pot+=q.a[k].p;R.msg=`${q.a[k].p} von 100 sagten: ${q.a[k].name}`;sound("a"+R.i+"_"+k);beep(1046,.3,"triangle")}
