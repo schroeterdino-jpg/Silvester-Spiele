@@ -1142,6 +1142,115 @@ const SONGS=`1980|AC/DC|Back in Black
 2026|Gracie Abrams|Hit the Wall
 2026|Stella Lefty|Boston
 2026|Bella Kay|Iloveitiloveitiloveit`.split("\n").map(l=>{const[y,a,t]=l.split("|");return{y:+y,a,t}});
+const DEPOP=`1981|Spider Murphy Gang|Skandal im Sperrbezirk
+1982|Markus|Ich will Spaß
+1982|Falco|Der Kommissar
+1982|Peter Schilling|Major Tom (Völlig losgelöst)
+1982|Nicole|Ein bißchen Frieden
+1983|Geier Sturzflug|Bruttosozialprodukt
+1983|Ideal|Blaue Augen
+1983|Peter Maffay|Sonne in der Nacht
+1984|Nena|Irgendwie, irgendwo, irgendwann
+1984|Klaus Lage|1000 und 1 Nacht
+1984|Herbert Grönemeyer|Flugzeuge im Bauch
+1985|Falco|Rock Me Amadeus
+1986|Udo Jürgens|Mit 66 Jahren
+1987|Die Toten Hosen|Hier kommt Alex
+1988|Westernhagen|Sexy
+1989|Westernhagen|Freiheit
+1990|Pur|Lena
+1993|Die Prinzen|Alles nur geklaut
+1995|Pur|Abenteuerland
+1998|Die Ärzte|Männer sind Schweine
+1999|Xavier Naidoo|Sie sieht mich nicht
+1999|Echt|Du trägst keine Liebe in dir
+2000|Die Ärzte|Wie es geht
+2002|Die Toten Hosen|Nur zu Besuch
+2003|Silbermond|Symphonie
+2004|Silbermond|Durch die Nacht
+2005|Wir sind Helden|Nur ein Wort
+2006|LaFee|Heul doch
+2007|Ich + Ich|Vom selben Stern
+2007|Ich + Ich|Stark
+2008|Polarkreis 18|Allein Allein
+2009|Silbermond|Irgendwas bleibt
+2010|Unheilig|Geboren um zu leben
+2011|Andreas Bourani|Nur in meinem Kopf
+2012|Cro|Einmal um die Welt
+2013|Adel Tawil|Lieder
+2014|Andreas Bourani|Auf uns
+2014|Revolverheld|Ich lass für dich das Licht an
+2015|Sarah Connor|Wie schön du bist
+2015|Joris|Herz über Kopf
+2016|AnnenMayKantereit|Pocahontas
+2016|Clueso|Neuanfang
+2017|Wincent Weiss|Feuerwerk
+2017|Mark Forster|Chöre
+2018|Michael Patrick Kelly|iD
+2018|Mark Forster|Sowieso
+2019|Johannes Oerding|An guten Tagen
+2019|Sarah Connor|Vincent
+2020|Wincent Weiss|Hier mit dir
+2020|Nico Santos|Play With Fire
+2021|Mark Forster|Übermorgen
+2022|Nina Chuba|Wildberry Lillet
+2022|Luna|Verlierer
+2023|Ayliva|Sie weiß
+2023|Ayliva|Was mal war
+2024|Ayliva & Apache 207|Wunder
+2024|Zah1de|Ich liebe mein Leben
+2025|Zartmann|Tau mich auf
+2025|Berq|Rote Flaggen`.split("\n").map(l=>{const[y,a,t]=l.split("|");return{y:+y,a,t}});
+const DERAP=`1992|Die Fantastischen Vier|Die da
+1995|Die Fantastischen Vier|Sie ist weg
+1999|Die Fantastischen Vier|MfG
+1996|Fettes Brot|Jein
+2005|Fettes Brot|Emanuela
+2001|Fettes Brot|Schwule Mädchen
+1999|Absolute Beginner|Liebes Lied
+2003|Sido|Mein Block
+2009|Sido|Hey Du
+2013|Sido|Bilder im Kopf
+2015|Sido|Astronaut
+2008|Peter Fox|Alles neu
+2008|Peter Fox|Schwarz zu blau
+2022|Peter Fox|Zukunft Pink
+2005|Seeed|Ding
+2019|Seeed|Ticket
+2006|Bushido|Von der Skyline zum Bordstein zurück
+2011|Casper|So Perfekt
+2012|Marteria|Lila Wolken
+2014|Marteria|Kids
+2012|Cro|Easy
+2012|Cro|Du
+2014|Cro|Traum
+2014|Kollegah|Du bist Boss
+2017|Bausa|Was du Liebe nennst
+2018|Capital Bra|Neymar
+2019|Capital Bra & Samra|Tilidin
+2019|Apache 207|Roller
+2019|Apache 207|Wieso tust du dir das an
+2020|Apache 207|Bläulich
+2019|Juju|Vermissen
+2019|Shirin David|Gib ihm
+2021|Shirin David|Lieben wir
+2024|Shirin David|Bauch Beine Po
+2021|Pashanim|Sommergewitter
+2020|Pashanim|Airwaves
+2022|Luciano|Beautiful Girl
+2022|RAF Camora & Bonez MC|Blaues Licht
+2016|Bonez MC & RAF Camora|Palmen aus Plastik
+2022|Ski Aggu|Party Sahne
+2023|Ski Aggu & Joost|Friesenjung
+2023|01099|Frisch
+2023|Kontra K|Erfolg ist kein Glück
+2021|Montez|Auf & Ab
+2020|Fero47|Zu spät
+2022|Domiziana|Ohne Benzin`.split("\n").map(l=>{const[y,a,t]=l.split("|");return{y:+y,a,t}});
+const DEART=/^(Nena|Trio|Grönemeyer|Modern Talking|Münchener Freiheit|Die Ärzte|Matthias Reim|Fantastischen Vier|Lucilectric|Tic Tac Toe|Wolfgang Petry|Guildo|DJ Ötzi|Wir sind Helden|Juli|Tokio Hotel|Sportfreunde|Peter Fox|Lena|Bendzko|Toten Hosen|Helene Fischer|Forster|Namika|Giesinger|Kerstin Ott|Lindenberg|Rammstein|Seeed|Silbermond|Ich \+ Ich|Revolverheld|Bourani|Cro|Sido|Apache|Capital Bra|Nina Chuba|Ayliva|Scooter|Culcha Candela|Xavier Naidoo|Sarah Connor|Unheilig|Andrea Berg|Roland Kaiser|Santiano|Beatrice Egli|Vanessa Mai)$|(Nena|Trio|Grönemeyer|Modern Talking|Münchener Freiheit|Die Ärzte|Matthias Reim|Fantastischen Vier|Lucilectric|Tic Tac Toe|Wolfgang Petry|Guildo|DJ Ötzi|Wir sind Helden|Tokio Hotel|Sportfreunde|Peter Fox|Bendzko|Toten Hosen|Helene Fischer|Forster|Namika|Giesinger|Kerstin Ott|Lindenberg|Rammstein|Seeed|Silbermond|Ich \+ Ich|Revolverheld|Bourani|Sido|Apache|Capital Bra|Nina Chuba|Ayliva|Scooter|Culcha Candela|Xavier Naidoo|Sarah Connor|Unheilig|Andrea Berg|Roland Kaiser|Santiano|Beatrice Egli|Vanessa Mai)/;
+const POOL={d:[...DEPOP,...SONGS.filter(s=>DEART.test(s.a)&&!DERAP.some(r=>r.t===s.t)&&!DEPOP.some(r=>r.t===s.t))],r:DERAP,e:SONGS.filter(s=>!DEART.test(s.a)&&!DERAP.some(r=>r.t===s.t))};
+// Pro Runde 10 Lieder: 4 deutsche Hits, 3 deutscher Rap, 3 internationale
+const mische=()=>"ddddrrreee".split("").sort(()=>Math.random()-.5);
 function findSong(s){return new Promise(res=>{const n="cb"+Math.random().toString(36).slice(2),e=document.createElement("script");
 const done=v=>{clearTimeout(to);window[n]=()=>{};e.remove();res(v)};const to=setTimeout(()=>done(null),7000);
 const k=x=>x.toLowerCase().replace(/[^a-z0-9äöü]/g,"");
@@ -1156,12 +1265,12 @@ const titleOk=(g,t)=>close(mn(g),mn(t))||close(mn(g),norm(t));
 function artistOk(g,a){const x=mn(g);if(!x)return false;const parts=a.split(/&|,| feat\.? | ft\.? | und | x |\+/i);
   return close(x,mn(a))||parts.some(p=>close(x,mn(p)))||a.split(/[^A-Za-zÀ-ÿ0-9]+/).some(w=>w.length>=4&&!/^(the|band|und|feat)$/i.test(w)&&close(x,norm(w)))}
 let musikUsed=[];
-H.musik={audio:new Audio(),start(){this.n=0;this.gain={};this.load()},
+H.musik={audio:new Audio(),start(){this.n=0;this.gain={};this.plan=mische();this.load()},
   stop(){this.audio.pause()},
   async load(){clear();this.stop();ph="intro";publish();const run=this.run=Date.now();
     A.innerHTML=`<h1>🎵 Lied ${this.n+1} von 10</h1><p>Wird geladen …</p>`;B.innerHTML=stopBtn;
-    const all=SONGS;
-    for(let k=0;k<6;k++){let s;do{s=all[Math.floor(Math.random()*all.length)]}while(musikUsed.includes(s.t));musikUsed.push(s.t);
+    const all=POOL[this.plan[this.n%10]];
+    for(let k=0;k<6;k++){let s;let z=0;do{s=all[Math.floor(Math.random()*all.length)]}while(musikUsed.includes(s.t)&&++z<500);musikUsed.push(s.t);
       const url=await findSong(s);if(this.run!==run||game!=="musik")return;if(url){this.song=s;this.audio.src=url;return this.play()}}
     A.innerHTML=`<h1>Kein Lied ladbar</h1><p>Ist der Fernseher im Internet?</p>`;B.innerHTML=`<button onclick="H.musik.load()">Nochmal ▶</button>`+stopBtn},
   play(){this.audio.currentTime=0;this.audio.play().then(()=>this.ask()).catch(()=>{
