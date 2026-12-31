@@ -1,0 +1,116 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;width:100vw;height:100vh;overflow:hidden;font-family:system-ui;color:#fff;text-align:center;background:radial-gradient(ellipse at 50% 115%,#c2571a 0,transparent 45%),radial-gradient(circle at 50% 30%,#2346b8,#0d1650 55%,#03041a)}
+#beams{position:fixed;inset:-60vw;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(120,180,255,.10) 0 6deg,transparent 6deg 18deg);animation:rot 40s linear infinite;pointer-events:none}@keyframes rot{to{transform:rotate(360deg)}}
+#app{position:relative;width:100vw;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+button{font:900 5vh system-ui;border:.5vh solid #fff3b0;border-radius:9vh;padding:1.8vh 3.4vh;margin:.8vh;background:linear-gradient(#fff0a0,#ffc21a 50%,#e08a00);color:#3a1d00;box-shadow:0 .8vh 0 #7a4300,0 0 3vh #ffb30088}
+.gold{background:linear-gradient(#fff0a0,#ffc21a 50%,#d98200)}.blue{background:linear-gradient(#a8e4ff,#2aa3ef 50%,#1466b8);color:#fff;border-color:#d6f2ff;box-shadow:0 .8vh 0 #0a3a6e,0 0 3vh #3db8ff88}
+.dim{background:linear-gradient(#4a5699,#28316b);color:#fff;border-color:#7885cc;box-shadow:0 .8vh 0 #141a45}
+h1{margin:0;font:900 14vh/1.1 system-ui;letter-spacing:.5vw;background:linear-gradient(#fff8c8,#ffd447 45%,#ff9d00);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 .8vh 0 #7a3a00) drop-shadow(0 0 4vh #ffb300)}
+h2{margin:1vh;font:900 7vh system-ui;text-shadow:0 .5vh 1vh #000}p{font:700 4.6vh system-ui;margin:1.5vh 4vw;text-shadow:0 .3vh .8vh #000}
+.frame{position:relative;padding:2.6vh;border-radius:5vh;background:linear-gradient(#ffd96a,#b86b00 45%,#ffcf4d);box-shadow:0 0 6vh #ffae0099,0 2vh 4vh #000a}
+.bulb{position:absolute;width:1.5vh;height:1.5vh;margin:-.75vh;border-radius:50%;background:#fff;box-shadow:0 0 1.6vh .5vh #fff3a0;animation:blink .9s infinite steps(1)}@keyframes blink{50%{background:#a86a10;box-shadow:none}}
+#q{font:900 6vh/1.15 system-ui;width:94vw;min-height:14vh;display:flex;align-items:center;justify-content:center;text-shadow:0 .4vh 1vh #000}
+#row{display:flex;align-items:center;justify-content:center;gap:1.4vw;width:100vw}
+.team{width:14vw;border-radius:3vh;padding:1.5vh 0;border:.7vh solid #fff3;font:900 3.8vh system-ui}.team b{display:block;font:900 9vh system-ui;text-shadow:0 0 2vh #fff8}
+.t0{background:linear-gradient(#e8a800,#7a4a00)}.t1{background:linear-gradient(#1f8fe0,#0a3d78)}.team.on{border-color:#fff;box-shadow:0 0 5vh #fff;transform:scale(1.07)}
+#board{width:62vw;display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(3,13.5vh);gap:1vh;padding:1.2vh;border-radius:2.5vh;background:#050a30;box-shadow:inset 0 0 3vh #000}
+.tile{perspective:600px}.in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .7s}.open .in{transform:rotateX(180deg)}
+.face{position:absolute;inset:0;border-radius:1.5vh;backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border:.4vh solid #6fa8ff}
+.front{background:linear-gradient(#3566d8,#142a80 55%,#0d1c5c)}.front i{font:900 7vh/10vh system-ui;font-style:normal;width:10vh;height:10vh;border-radius:50%;background:radial-gradient(circle at 35% 30%,#9cc4ff,#1b3fa0);box-shadow:0 0 1.5vh #6fa8ff}
+.back{transform:rotateX(180deg);background:linear-gradient(#fff,#cfe0ff);color:#0b1550;justify-content:space-between;padding:0 0 0 1vw;font:900 4.6vh/1 system-ui;border-color:#fff;overflow:hidden}
+.back span{text-align:left}.back b{align-self:stretch;min-width:6vw;display:flex;align-items:center;justify-content:center;background:linear-gradient(#ffd447,#f08c00);font-size:6vh}
+.glow .back{box-shadow:0 0 4vh #fff}
+#info{display:flex;gap:2vw;align-items:center;justify-content:center;font:800 4.4vh system-ui;height:8vh}#pot{background:#000a;border:.5vh solid #ffd447;border-radius:3vh;padding:0 2vw;color:#ffd447;font-size:6vh}
+#x i{font:900 7vh system-ui;font-style:normal;color:#475099}#x i.hit{color:#ff3b3b;text-shadow:0 0 2vh #ff3b3b}
+#btns{height:14vh;display:flex;align-items:center;justify-content:center}
+#bigx{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:3vw;z-index:8;pointer-events:none}
+#bigx i{font:900 34vh/1 system-ui;font-style:normal;color:#ff2a2a;border:2vh solid #ff2a2a;border-radius:5vh;width:44vh;height:44vh;line-height:40vh;background:#2a0008cc;box-shadow:0 0 8vh #f00;animation:pop .35s}@keyframes pop{from{transform:scale(3);opacity:0}}
+#ov{position:fixed;inset:0;background:#05082ae8;z-index:6;display:flex;flex-direction:column;align-items:center;padding-top:3vh}
+#ov p{margin:0 4vw 2vh}#ov input{width:72vw;font:900 8vh system-ui;text-align:center;border:.8vh solid #ffd447;border-radius:3vh;padding:1vh;background:#fff;color:#0b1550;user-select:text}
+.fw{position:fixed;font-size:12vh;pointer-events:none;z-index:9;animation:fw 1.3s infinite}@keyframes fw{from{transform:scale(.2)}to{transform:scale(1.8);opacity:0}}
+</style></head><body><div id="beams"></div><div id="app"></div><script>
+const TN=["Team Gold","Team Blau"];
+const RAW=`Was macht man an Silvester?|Feuerwerk=boellern,boeller,raketen,knallen:38;Anstoßen=sekt trinken,sekt,prosten:22;Essen=raclette,fondue,kochen:16;Feiern=party,tanzen:12;Bleigießen=wachsgiessen,giessen:7;Spiele spielen=spielen,spiele:5
+Was kommt an Silvester auf den Tisch?|Raclette:40;Fondue:24;Kartoffelsalat=wuerstchen,salat:15;Berliner=krapfen,pfannkuchen:10;Chips=knabbern,flips,snacks:7;Bowle=punsch:4
+Nenne einen guten Vorsatz fürs neue Jahr.|Mehr Sport=sport,fitness,bewegen,trainieren:35;Abnehmen=diaet,gewicht:25;Nicht rauchen=rauchen aufhoeren,aufhoeren zu rauchen:17;Gesünder essen=gesund essen,gemuese,ernaehrung:12;Sparen=geld sparen:7;Weniger Handy=handy:4
+Nenne ein Haustier.|Hund:40;Katze:30;Hamster=meerschweinchen:12;Kaninchen=hase:9;Fisch=goldfisch:5;Vogel=wellensittich,papagei:4
+Was nimmt man mit an den Strand?|Handtuch=decke:34;Sonnencreme=sonnenmilch,creme:25;Badesachen=badehose,bikini,badeanzug:17;Sonnenschirm=schirm,strandmuschel:11;Getränke=wasser,trinken:8;Spielzeug=ball,schaufel,eimer:5
+Nenne eine Pizzasorte oder einen Belag.|Salami:36;Margherita=kaese,tomate,mozzarella:22;Schinken:16;Hawaii=ananas:12;Thunfisch:9;Pilze=champignons,funghi:5
+Was macht man morgens als Erstes?|Aufs Klo=toilette,pinkeln,klo:30;Kaffee trinken=kaffee:27;Aufs Handy schauen=handy:20;Zähne putzen=zaehne:12;Duschen=waschen:7;Frühstücken=essen,fruehstueck:4
+Warum kommt man zu spät?|Stau=verkehr:34;Verschlafen=wecker:31;Bus verpasst=bahn,zug,bus:17;Schlüssel gesucht=schluessel,gesucht:8;Wetter=schnee,glatteis,regen:6;Getrödelt=troedeln,anziehen:4
+Nenne ein Tier auf dem Bauernhof.|Kuh=rind:36;Schwein:26;Huhn=hahn,henne:20;Pferd=pony:10;Schaf=ziege:5;Katze=hund:3
+Was braucht man für einen Kindergeburtstag?|Kuchen=torte,muffins:35;Geschenke=geschenk:27;Luftballons=ballons,deko:15;Spiele=topfschlagen,spiel:11;Gäste=freunde,kinder:8;Kerzen:4
+Nenne ein Märchen.|Rotkäppchen:30;Schneewittchen=sieben zwerge:23;Aschenputtel=cinderella:17;Hänsel und Gretel=haensel,gretel:16;Dornröschen:9;Froschkönig=frosch:5
+Was verliert man oft?|Schlüssel:38;Socken=socke,strumpf:22;Handy:18;Geld=portemonnaie,geldboerse:10;Brille:8;Fernbedienung:4
+Nenne eine Eissorte.|Vanille:34;Schokolade=schoko:30;Erdbeere=erdbeer:19;Stracciatella:9;Zitrone:5;Haselnuss=nuss,pistazie:3
+Was macht man im Urlaub?|Schwimmen=baden,meer,pool:32;Schlafen=ausschlafen,erholen,entspannen:24;Sonnen=sonnenbaden,strand:18;Essen gehen=essen,restaurant:12;Ausflüge=wandern,besichtigen,sightseeing:10;Fotos machen=fotografieren,fotos:4
+Was liegt in fast jeder Küche?|Messer=besteck,gabel,loeffel:30;Topf=pfanne:25;Teller=geschirr,tasse,glas:19;Kühlschrank:12;Herd=backofen,ofen:9;Kaffeemaschine=toaster,mikrowelle:5
+Nenne ein Kleidungsstück für den Winter.|Jacke=mantel:34;Mütze=kappe:24;Schal:18;Handschuhe=handschuh:14;Stiefel=schuhe:7;Pullover=pulli:3
+Wovor haben viele Angst?|Spinnen=spinne:40;Höhe=hoehenangst:21;Dunkelheit=dunkel:16;Zahnarzt:11;Schlangen=schlange:8;Gewitter=donner,blitz:4
+Was macht man, wenn der Strom ausfällt?|Kerzen anzünden=kerzen,kerze:40;Taschenlampe=lampe:24;Sicherung prüfen=sicherung:17;Schlafen=ins bett:8;Spiele spielen=spielen,karten:7;Nachbarn fragen=nachbarn,anrufen:4
+Nenne eine Sportart.|Fußball=fussball:42;Schwimmen:18;Handball:13;Tennis=tischtennis:12;Basketball=volleyball:10;Turnen=joggen,laufen:5
+Was schenkt man, wenn man keine Idee hat?|Gutschein:42;Geld:27;Blumen:12;Pralinen=schokolade,suessigkeiten:10;Socken:6;Wein=sekt,flasche:3
+Was hört man an Silvester um Mitternacht?|Böller=knallen,knall,boeller:34;Raketen=feuerwerk:27;Frohes neues Jahr=frohes neues,prost neujahr,neujahr:21;Countdown=zaehlen,zehn:10;Gläser=anstossen,klirren:5;Glocken:3
+Nenne etwas, das Glück bringt.|Kleeblatt=klee:34;Glücksschwein=schwein:25;Schornsteinfeger:17;Hufeisen:13;Marienkäfer=kaefer:8;Glückspfennig=cent,pfennig,muenze:3`;
+const Q=RAW.split("\n").map(l=>{const[q,a]=l.split("|");return{q,a:a.split(";").map(x=>{const[w,p]=x.split(":"),[name,syn]=w.split("=");return{name,p:+p,keys:[name,...(syn?syn.split(","):[])]}})}});
+const CN={dstart:2,dround:1,dzwei:1,ddrei:1,dface:2,dbuzz:1,dsteal:2,dwin:1,right:2,hit:5,miss:3,final:0};
+const app=document.getElementById("app"),$=i=>document.getElementById(i),rnd=n=>Math.random()*n|0;
+let state="menu",rounds=4,com=true,score,round,q,open,pot,strikes,team,order,timers=[],voice,ac,lock=0;
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function tone(f,d,at=0,type="sine",vol=.25){try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+function noise(d,f,at,vol){try{ac=ac||new AudioContext();const n=ac.createBuffer(1,ac.sampleRate*d|0,ac.sampleRate),x=n.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*(1-i/x.length);const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=n;fl.type="bandpass";fl.frequency.value=f;g.gain.value=vol;s.connect(fl);fl.connect(g);g.connect(ac.destination);s.start(ac.currentTime+at)}catch(e){}}
+const ding=()=>{tone(1046,.5);tone(1568,.6,.08);tone(2093,.7,.16,"sine",.15)},buzz=()=>{tone(98,.8,0,"sawtooth",.35);tone(104,.8,0,"square",.2)},
+flipS=()=>noise(.25,900,0,.5),applause=()=>{for(let i=0;i<90;i++)noise(.06,1200+Math.random()*2000,Math.random()*2.6,.35*(1-i/130))},
+jingle=()=>{[392,523,659,784,659,784,1046].forEach((f,i)=>{tone(f,.3,i*.13,"square",.12);tone(f/2,.3,i*.13,"triangle",.2)})};
+function say(k,d=0){if(!com)return;later(()=>{if(voice)voice.pause();voice=new Audio(`v/${k}${rnd(CN[k])}.mp3`);voice.play().catch(()=>{})},d)}
+function clear(){timers.forEach(clearTimeout);timers=[];if(voice)voice.pause();document.querySelectorAll(".fw,#ov,#bigx").forEach(e=>e.remove())}
+const btn=(t,f,c="")=>`<button class="${c}" onclick="${f}">${t}</button>`;
+function bulbs(){document.querySelectorAll(".frame").forEach(f=>{const w=f.offsetWidth,h=f.offsetHeight,m=innerHeight*.013,pts=[],nx=Math.round(w/(innerHeight*.06)),ny=Math.max(2,Math.round(h/(innerHeight*.07)));
+for(let i=0;i<nx;i++){pts.push([m+i*(w-2*m)/nx,m]);pts.push([w-m-i*(w-2*m)/nx,h-m])}for(let i=0;i<ny;i++){pts.push([w-m,m+i*(h-2*m)/ny]);pts.push([m,h-m-i*(h-2*m)/ny])}
+pts.forEach(([x,y],i)=>f.insertAdjacentHTML("beforeend",`<i class="bulb" style="left:${x}px;top:${y}px;animation-delay:${(i%6)*.15}s"></i>`))})}
+function menu(){clear();state="menu";app.innerHTML=`<div class="frame"><div style="background:radial-gradient(#2a4ad0,#0a1050);border-radius:3vh;padding:3vh 6vw"><h1>FAMILIEN<br>DUELL</h1></div></div><p>Zwei Teams: Was antworten die meisten?</p><div>${[[3,"Kurz: 3 Runden"],[4,"4 Runden"],[6,"Lang: 6 Runden"]].map(([v,t])=>btn(t,`rounds=${v};menu()`,v==rounds?"":"dim")).join("")}</div><div>${btn("🎤 Kommentator "+(com?"an":"aus"),"com=!com;menu()","dim")}${btn("Los geht's!","start()","blue")}</div>`;bulbs()}
+function start(){score=[0,0];round=0;let used=[];try{used=JSON.parse(localStorage.getItem("duellUsed"))||[]}catch(e){}
+let f=Q.map((_,i)=>i).filter(i=>!used.includes(i));if(f.length<rounds){used=[];f=Q.map((_,i)=>i)}f.sort(()=>Math.random()-.5);order=f;G_used=used;jingle();say("dstart",700);intro()}
+let G_used=[];
+const mult=()=>round==rounds?3:round==rounds-1?2:1;
+function intro(){state="intro";round++;const m=mult();app.innerHTML=`<h1>Runde ${round}</h1><h2>${m>1?(m==2?"Doppelte":"Dreifache")+" Punkte!":"Gleich geht's los"}</h2><p>Aus jedem Team kommt einer nach vorn.</p>${btn("Frage zeigen","question()")}`;if(round>1){jingle();say(m==3?"ddrei":m==2?"dzwei":"dround",500)}}
+function question(){if(state!="intro")return;const i=order[round-1];q=Q[i];G_used.push(i);try{localStorage.setItem("duellUsed",JSON.stringify(G_used))}catch(e){}
+open=q.a.map(()=>false);pot=0;strikes=0;team=null;state="face";view();say("dface",300)}
+function view(){app.innerHTML=`<div id="q">${q.q}</div><div id="row"><div class="team t0 ${team==0?"on":""}">${TN[0]}<b id="s0">${score[0]}</b></div><div class="frame"><div id="board">${[...Array(6).keys()].map(i=>{const a=q.a[i];return`<div class="tile ${open[i]?"open":""}" id="a${i}"><div class="in"><div class="face front">${a?`<i>${i+1}</i>`:""}</div><div class="face back">${a?`<span>${a.name}</span><b>${a.p}</b>`:""}</div></div></div>`}).join("")}</div></div><div class="team t1 ${team==1?"on":""}">${TN[1]}<b id="s1">${score[1]}</b></div></div><div id="info"></div><div id="btns"></div>`;bulbs();panel()}
+function panel(){const i=$("info"),c=$("btns");if(!i)return;[0,1].forEach(t=>document.querySelector(".t"+t).classList.toggle("on",team==t));
+const m=mult()>1?` ×${mult()}`:"";
+const msg={face:"Wer weiß es zuerst? Tippt auf euer Team!",play:`${TN[team]} rät`,steal:`${TN[team]} darf klauen: EIN Versuch!`,done:""}[state];
+i.innerHTML=`<span id="pot">${pot}${m}</span><span>${msg}</span>${state=="play"?`<span id="x">${[0,1,2].map(k=>`<i class="${k<strikes?"hit":""}">✖</i>`).join(" ")}</span>`:""}`;
+c.innerHTML=state=="face"?btn("🔔 "+TN[0],"first(0)","gold")+btn("🔔 "+TN[1],"first(1)","blue"):state=="play"||state=="steal"?btn("✏️ Antwort eingeben","ask()")+btn("✖ Keine Antwort","miss()","dim"):state=="reveal"?btn("Restliche Antworten zeigen","reveal()"):state=="next"?btn(round<rounds?"Nächste Runde":"🏆 Zum Ergebnis",round<rounds?"next()":"final()"):""}
+function first(t){if(state!="face")return;team=t;state="play";tone(880,.15);tone(1320,.3,.12);say("dbuzz");panel()}
+function ask(){if(state!="play"&&state!="steal")return;document.body.insertAdjacentHTML("beforeend",`<div id="ov"><p>${q.q}</p><input id="in" autocomplete="off" enterkeyhint="done" placeholder="Antwort …" onkeydown="if(event.key=='Enter')send()"><div>${btn("Zurück","shut()","dim")}${btn("Ist es dabei?","send()","blue")}</div></div>`);$("in").focus()}
+function shut(){const o=$("ov");if(o){$("in").blur();o.remove()}}
+const norm=s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ]/g," ").split(" ").filter(w=>w&&!["ein","eine","einen","der","die","das","den","zum","zur","man","mit","und","ins","im","am"].includes(w)).join(" ");
+function near(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]==b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return d+(a.length-i)+(b.length-j)<=1}
+function match(t){const x=norm(t);if(x.length<2)return-1;const ks=q.a.map(a=>a.keys.map(norm));
+let k=ks.findIndex(l=>l.includes(x));if(k>=0)return k;
+const words=x.split(" ");
+const flat=v=>v.replace(/ /g,"");k=ks.findIndex(l=>l.some(y=>flat(y)==flat(x)||words.includes(y)||y.includes(" ")&&x.includes(y)||y.length>=4&&words.some(w=>w.startsWith(y))||x.length>=5&&y.startsWith(x)));if(k>=0)return k;
+return ks.findIndex(l=>l.some(y=>y.length>=5&&(near(x,y)||words.some(w=>near(w,y)))))}
+function send(){const e=$("in");if(!e)return;const t=e.value;if(!norm(t))return;shut();const k=match(t);state=state=="steal"?"checkS":"check";$("btns").innerHTML="";$("info").innerHTML=`<span id="pot">„${t.replace(/[<>&]/g,"")}“</span><span>Ist es dabei? …</span>`;
+[0,1,2,3].forEach(i=>tone(180+i*25,.12,i*.18,"triangle",.3));later(()=>judge(k),1100)}
+function show(i){open[i]=true;const e=$("a"+i);e.classList.add("open","glow");flipS();later(()=>e.classList.remove("glow"),1200)}
+function judge(k){const steal=state=="checkS";state=steal?"steal":"play";
+if(k>=0&&open[k]){buzz();panel();$("info").insertAdjacentHTML("beforeend",`<span>„${q.a[k].name}“ ist schon offen!</span>`);return}
+if(k<0)return wrong(steal);
+show(k);pot+=q.a[k].p;later(ding,250);say(Math.random()<.5?"right":"hit",500);
+if(steal)return award(team);if(open.filter(x=>x).length==q.a.length)return award(team);panel()}
+function miss(){if(state!="play"&&state!="steal")return;if(Date.now()<lock)return;lock=Date.now()+1500;wrong(state=="steal")}
+function wrong(steal){buzz();const n=steal?1:strikes+1;document.body.insertAdjacentHTML("beforeend",`<div id="bigx">${"<i>✖</i>".repeat(n)}</div>`);const x=$("bigx");later(()=>x.remove(),1300);
+if(steal){say("miss",500);return award(1-team)}
+strikes++;if(strikes<3){say("miss",500);state="play";panel()}else{team=1-team;state="steal";say("dsteal",600);panel()}}
+function award(t){state="busy";const sum=pot*mult();panel();later(()=>{team=t;score[t]+=sum;$("s"+t).textContent=score[t];applause();state=open.every(x=>x)?"next":"reveal";panel();$("info").innerHTML=`<span id="pot">+${sum}</span><span>für ${TN[t]}!</span>`},1400)}
+function reveal(){if(state!="reveal")return;state="busy";$("btns").innerHTML="";const rest=q.a.map((_,i)=>i).filter(i=>!open[i]).reverse();rest.forEach((i,n)=>later(()=>{show(i);tone(520,.25)},n*900));later(()=>{state="next";const h=$("info").innerHTML;panel();$("info").innerHTML=h},rest.length*900)}
+function next(){if(state!="next")return;clear();intro()}
+function final(){if(state!="next")return;clear();state="end";const w=score[0]==score[1]?-1:score[0]>score[1]?0:1;
+app.innerHTML=`<h1>🏆 ${w<0?"Unentschieden!":TN[w]+" gewinnt!"}</h1><h2>${TN[0]} ${score[0]} · ${TN[1]} ${score[1]}</h2>${btn("Neues Spiel","menu()")}`;jingle();applause();say("dwin",1200);
+for(let i=0;i<26;i++){const e=document.createElement("div");e.className="fw";e.textContent=["🎆","🎇","✨","🎉"][rnd(4)];e.style.cssText=`left:${rnd(92)}vw;top:${rnd(80)}vh;animation-delay:${Math.random()}s`;document.body.appendChild(e)}}
+function back(){if($("ov")){shut();return true}if(state=="menu")return false;if(confirm("Spiel beenden?"))menu();return true}
+menu();
+</script></body></html>
