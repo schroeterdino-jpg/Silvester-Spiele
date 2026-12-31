@@ -2,10 +2,10 @@ const $=i=>document.getElementById(i),A=$("a"),B=$("bar");
 const COL=["#ff3cac","#35d6ff","#ffe14d","#4dff91","#ff8a3c","#b98cff","#ff5c5c","#5cffe1","#c6ff4d","#ff9ee5"];
 const TITLES={race:["🏁 Tipp-Rennen","Tippe abwechselnd links und rechts. Wer ist zuerst im Ziel?"],turbo:["👆 Turbo-Finger","10 Sekunden lang so oft tippen wie möglich!"],react:["⚡ Blitzreaktion","Drücke erst, wenn dein Handy GRÜN wird. 3 Versuche."],letter:["🔤 Buchstaben-Blitz","Schreib ein passendes Wort. Was sonst keiner hat, bringt die meisten Punkte."],draw:["🎨 Malen und Raten","Einer malt auf dem Handy, alle anderen raten."]};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let P=[],code="",net,ph="lobby",game="",rid=0,data={},teams=false,dbl=false,R={},timers=[],tries=0;
+let P=[],code="",net,ph="lobby",game="",rid=0,data={},teams=false,dbl=false,boss="",lastBtns="",R={},timers=[],tries=0;
 const later=(f,ms)=>timers.push(setTimeout(f,ms)),every=(f,ms)=>timers.push(setInterval(f,ms));
 function clear(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
-const save=()=>store.set("show",{code,P,teams,at:Date.now()});
+const save=()=>store.set("show",{code,P,teams,boss,at:Date.now()});
 const online=p=>Date.now()-p.seen<10000,active=()=>P.filter(online);
 const byId=id=>P.find(p=>p.id===id);
 const chip=p=>`<span class="chip ${online(p)?"":"off"}" style="color:${p.col}">${teams?(p.team?"🔵 ":"🟣 "):""}${esc(p.n)}</span>`;
@@ -16,7 +16,7 @@ function start(c,keep){
   setTimeout(()=>{if(!up&&!keep){tries++;if(tries<BROKERS.length*3)start()}},9000);
   lobby();
 }
-function state(){return{t:"s",ph,g:game,rid,d:data,title:(TITLES[game]||[""])[0],rules:(TITLES[game]||["",""])[1],full:P.length>=20,pl:P.map(p=>[p.id,p.n,p.score,p.team])}}
+function state(){return{t:"s",ph,g:game,rid,d:data,title:(TITLES[game]||[""])[0],rules:(TITLES[game]||["",""])[1],full:P.length>=20,boss:byId(boss)&&online(byId(boss))?boss:"",btns:remote().map(label),pl:P.map(p=>[p.id,p.n,p.score,p.team])}}
 function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word})}
 setInterval(()=>{publish();if(ph==="lobby")lobby()},3000);
 function onMsg(topic,m){
@@ -26,14 +26,16 @@ function onMsg(topic,m){
       p={id,n:nn,score:0,team:P.filter(q=>q.team===0).length>P.filter(q=>q.team===1).length?1:0,col:COL[P.length%COL.length],seen:Date.now()};P.push(p);save();beep(700,.12,"triangle");beep(1050,.15,"triangle",.08,.1);publish();if(ph==="lobby")lobby()}
     else{const was=online(p);p.seen=Date.now();if(!was){publish();if(ph==="lobby")lobby()}}return}
   if(!p)return;p.seen=Date.now();
+  if(m.t==="boss"){const b=byId(boss);if(!b||b===p||!online(b)){boss=id;save();publish()}return}
+  if(m.t==="cmd"){if(id===boss){const e=remote().find(x=>label(x)===m.a);if(e)e.click()}return}
   if(m.t==="in"&&ph==="play"&&m.rid===rid&&H[game])H[game].input(p,m);
 }
 function joinUrl(){return new URL("./?c="+code,location.href).href}
 let lastLobby="";
 function lobby(){ph="lobby";game="";
-  const key=JSON.stringify([code,teams,net&&net.ok,P.map(p=>[p.n,online(p),p.team])]);if(key===lastLobby&&$("lob"))return;lastLobby=key;
+  const key=JSON.stringify([code,boss,teams,net&&net.ok,P.map(p=>[p.n,online(p),p.team])]);if(key===lastLobby&&$("lob"))return;lastLobby=key;
   const q=qrcode(0,"M");q.addData(joinUrl());q.make();
-  A.innerHTML=`<h1 id="lob">🎆 Silvester-Show</h1><div class="row"><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div><p>Handy-Kamera auf das Bild halten<br>oder Seite öffnen und Code eingeben:</p><div class="code">${net&&net.ok?code:"····"}</div><p style="font-size:2.6vmin;color:#9d8fd6">${esc(joinUrl().replace(/^https?:\/\//,"").replace(/\?.*/,""))}</p></div></div><div>${P.length?P.map((p,i)=>`<span onclick="kick(${i})">${chip(p)}</span>`).join(""):"Noch niemand da …"}</div>`;
+  A.innerHTML=`<h1 id="lob">🎆 Silvester-Show</h1><div class="row"><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div><p>Handy-Kamera auf das Bild halten<br>oder Seite öffnen und Code eingeben:</p><div class="code">${net&&net.ok?code:"····"}</div><p style="font-size:2.6vmin;color:#9d8fd6">${esc(joinUrl().replace(/^https?:\/\//,"").replace(/\?.*/,""))}</p></div></div><div>${P.length?P.map((p,i)=>`<span onclick="kick(${i})">${p.id===boss?"👑":""}${chip(p)}</span>`).join(""):"Noch niemand da …"}</div>`;
   buttons();
 }
 function buttons(){
@@ -42,6 +44,11 @@ function buttons(){
 function back(){clear();R={};lastLobby="";lobby();publish()}
 function kick(i){if(confirm(P[i].n+" entfernen?")){P.splice(i,1);save();back()}}
 function reset(){if(!confirm("Wirklich alles neu? Alle Punkte sind dann weg."))return;net.pub("sil26/"+code+"/all",{t:"end"},true);P=[];tries=0;dbl=false;clear();start();save()}
+// Knoepfe, die der Spielleiter auch vom Handy aus druecken darf
+function remote(){return[...A.querySelectorAll('[onclick^="H.letter"]'),...B.querySelectorAll("button")].filter(e=>e.textContent!=="Neu")}
+function label(e){const t=[...e.children].map(c=>c.textContent).join(": ");return t?((e.getAttribute("style")||"").includes("line-through")?"✖ ":"")+t:e.textContent}
+const watch=new MutationObserver(()=>{const k=JSON.stringify(remote().map(e=>[label(e),e.getAttribute("style")]));if(k!==lastBtns){lastBtns=k;publish()}});
+for(const e of[A,B])watch.observe(e,{childList:true,subtree:true});
 const stopBtn=`<button class="dim" onclick="back()">✖ Abbrechen</button>`;
 function intro(g){if(!active().length){alert("Es ist noch niemand dabei.");return}clear();R={};game=g;ph="intro";rid=Date.now();data={};publish();
   A.innerHTML=`<h1 style="font-size:10vmin">${TITLES[g][0]}</h1><p style="max-width:80%">${TITLES[g][1]}</p>${dbl?'<h1>✨ Doppelte Punkte ✨</h1>':""}`;
@@ -109,4 +116,4 @@ function final(){if(!P.length)return;clear();ph="final";publish();const s=[...P]
 function confetti(){const c=$("conf"),g=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const x=Array.from({length:220},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*4,c:COL[Math.floor(Math.random()*COL.length)]}));let n=0;
   (function f(){g.clearRect(0,0,c.width,c.height);if(++n>420||ph!=="final")return;for(const p of x){p.y+=p.v;g.fillStyle=p.c;g.fillRect(p.x+Math.sin((p.y+n)/30)*12,p.y,9,14)}requestAnimationFrame(f)})()}
 const old=store.get("show");
-if(old&&Date.now()-old.at<6*3600e3&&/^\d{4}$/.test(old.code)){P=old.P.map(p=>({...p,seen:0}));teams=old.teams;start(old.code,true)}else start();
+if(old&&Date.now()-old.at<6*3600e3&&/^\d{4}$/.test(old.code)){P=old.P.map(p=>({...p,seen:0}));teams=old.teams;boss=old.boss||"";start(old.code,true)}else start();
