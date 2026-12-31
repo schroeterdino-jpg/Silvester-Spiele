@@ -1,15 +1,16 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 body{margin:0;height:100vh;overflow:hidden;font-family:system-ui;color:#fff;background:radial-gradient(circle at 50% 0,#4b2a9e,#160b3d 60%,#070318);display:flex;flex-direction:column;align-items:center;justify-content:center}
-h1{font-size:10vh;margin:0 0 3vh;color:#ffd447;text-shadow:0 0 3vh #ffb300}
-.g{display:grid;grid-template-columns:repeat(3,29vw);gap:3vh 2vw}a{height:32vh;border-radius:4vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:#fff;font:900 6vh system-ui;text-shadow:0 .4vh 1vh #0008;box-shadow:0 1vh 0 #0006}a span{font-size:13vh}a small{font:700 3.6vh system-ui;opacity:.9}
+h1{font-size:8.5vh;margin:-5vh 0 2vh;color:#ffd447;text-shadow:0 0 3vh #ffb300}
+.g{display:grid;grid-template-columns:repeat(3,29vw);gap:2.5vh 2vw}a{height:31vh;border-radius:4vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:#fff;font:900 6vh system-ui;text-shadow:0 .4vh 1vh #0008;box-shadow:0 1vh 0 #0006}a span{font-size:13vh}a small{font:700 3.6vh system-ui;opacity:.9}
 #u{position:fixed;bottom:2vh;right:2vw;font:800 4vh system-ui;border:0;border-radius:6vh;padding:1.5vh 3vh;background:#ffd447;color:#160b3d}#v{position:fixed;bottom:3vh;left:2vw;font:700 3.4vh system-ui;opacity:.75}
+a b{margin-top:1vh;font:900 3.6vh system-ui;text-shadow:none;background:#fff;color:#0a6b2e;border-radius:5vh;padding:.4vh 2vh}a b.no{background:#1a1030;color:#ffb3b3}a span{font-size:9.5vh!important;line-height:1.15}
 </style></head><body><h1>🎆 Silvester-Spiele 🎆</h1><div class="g">
-<a href="rad/index.html" style="background:#c2367a"><span>🎡</span>Silvester-Rad<small>Wörter raten</small></a>
-<a href="profi/index.html" style="background:#0f7f91"><span>⭐</span>Silvester-Profi<small>Brettspiel und Duelle</small></a>
-<a href="bombe/index.html" style="background:#c0392b"><span>💣</span>Silvester-Bombe<small>Raten, bevor es knallt</small></a>
-<a href="stirn/index.html" style="background:#d9791a"><span>🤔</span>Stirnraten<small>Handy an die Stirn</small></a>
-<a href="blitz/index.html" style="background:#2e8b57"><span>🔤</span>Buchstaben-Blitz<small>Schnell ein Wort finden</small></a>
-<a href="zeit/index.html" style="background:#3b5bdb"><span>🎵</span>Hit-Zeitreise<small>Lieder raten (Internet)</small></a>
+<a href="rad/index.html" style="background:#c2367a"><span>🎡</span>Silvester-Rad<small>Wörter raten</small><b>📺 Auch am Fernseher</b></a>
+<a href="profi/index.html" style="background:#0f7f91"><span>⭐</span>Silvester-Profi<small>Brettspiel und Duelle</small><b>📺 Auch am Fernseher</b></a>
+<a href="bombe/index.html" style="background:#c0392b"><span>💣</span>Silvester-Bombe<small>Raten, bevor es knallt</small><b>📺 Auch am Fernseher</b></a>
+<a href="stirn/index.html" style="background:#d9791a"><span>🤔</span>Stirnraten<small>Handy an die Stirn</small><b class="no">📱 Nur am Handy</b></a>
+<a href="blitz/index.html" style="background:#2e8b57"><span>🔤</span>Buchstaben-Blitz<small>Schnell ein Wort finden</small><b>📺 Auch am Fernseher</b></a>
+<a href="zeit/index.html" style="background:#3b5bdb"><span>🎵</span>Hit-Zeitreise<small>Lieder raten (Internet)</small><b>📺 Auch am Fernseher</b></a>
 </div><div id="v"></div><button id="u" onclick="up()">🔄 Update suchen</button>
 <script>
 function up(){if(!window.Upd)return;upd("Suche …");Upd.check()}
