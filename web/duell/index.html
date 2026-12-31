@@ -86,10 +86,10 @@ function panel(){const i=$("info"),c=$("btns");if(!i)return;[0,1].forEach(t=>doc
 const m=mult()>1?` ×${mult()}`:"";
 const msg={face:"Wer weiß es zuerst? Tippt auf euer Team!",play:`${TN[team]} rät`,steal:`${TN[team]} darf klauen: EIN Versuch!`,done:""}[state];
 i.innerHTML=`<span id="pot">${pot}${m}</span><span>${msg}</span>${state=="play"?`<span id="x">${[0,1,2].map(k=>`<i class="${k<strikes?"hit":""}">✖</i>`).join(" ")}</span>`:""}`;
-c.innerHTML=state=="face"?btn("🔔 "+TN[0],"first(0)","gold")+btn("🔔 "+TN[1],"first(1)","blue"):state=="play"||state=="steal"?btn("✏️ Antwort eingeben","ask()")+btn("✖ Keine Antwort","miss()","dim"):state=="reveal"?btn("Restliche Antworten zeigen","reveal()"):state=="next"?btn(round<rounds?"Nächste Runde":"🏆 Zum Ergebnis",round<rounds?"next()":"final()"):""}
+c.innerHTML=state=="face"?btn("🔔 "+TN[0],"first(0)","gold")+btn("🔔 "+TN[1],"first(1)","blue"):state=="play"||state=="steal"?btn("🎤 Sprechen","listen()","blue")+btn("✏️ Tippen","ask()")+btn("✖ Keine Antwort","miss()","dim"):state=="reveal"?btn("Restliche Antworten zeigen","reveal()"):state=="next"?btn(round<rounds?"Nächste Runde":"🏆 Zum Ergebnis",round<rounds?"next()":"final()"):""}
 function first(t){if(state!="face")return;team=t;state="play";tone(880,.15);tone(1320,.3,.12);say("dbuzz");panel()}
 function ask(){if(state!="play"&&state!="steal")return;document.body.insertAdjacentHTML("beforeend",`<div id="ov"><p>${q.q}</p><input id="in" autocomplete="off" enterkeyhint="done" placeholder="Antwort …" onkeydown="if(event.key=='Enter')send()"><div>${btn("Zurück","shut()","dim")}${btn("Ist es dabei?","send()","blue")}</div></div>`);$("in").focus()}
-function shut(){const o=$("ov");if(o){$("in").blur();o.remove()}}
+function shut(){const o=$("ov");if(o){const i=$("in");if(i)i.blur();o.remove()}}
 const norm=s=>s.toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[^a-z0-9 ]/g," ").split(" ").filter(w=>w&&!["ein","eine","einen","der","die","das","den","zum","zur","man","mit","und","ins","im","am"].includes(w)).join(" ");
 function near(a,b){if(Math.abs(a.length-b.length)>1)return false;let i=0,j=0,d=0;while(i<a.length&&j<b.length){if(a[i]==b[j]){i++;j++;continue}if(++d>1)return false;if(a.length>b.length)i++;else if(b.length>a.length)j++;else{i++;j++}}return d+(a.length-i)+(b.length-j)<=1}
 function match(t){const x=norm(t);if(x.length<2)return-1;const ks=q.a.map(a=>a.keys.map(norm));
@@ -97,8 +97,15 @@ let k=ks.findIndex(l=>l.includes(x));if(k>=0)return k;
 const words=x.split(" ");
 const flat=v=>v.replace(/ /g,"");k=ks.findIndex(l=>l.some(y=>flat(y)==flat(x)||words.includes(y)||y.includes(" ")&&x.includes(y)||y.length>=4&&words.some(w=>w.startsWith(y))||x.length>=5&&y.startsWith(x)));if(k>=0)return k;
 return ks.findIndex(l=>l.some(y=>y.length>=5&&(near(x,y)||words.some(w=>near(w,y)))))}
-function send(){const e=$("in");if(!e)return;const t=e.value;if(!norm(t))return;shut();const k=match(t);state=state=="steal"?"checkS":"check";$("btns").innerHTML="";$("info").innerHTML=`<span id="pot">„${t.replace(/[<>&]/g,"")}“</span><span>Ist es dabei? …</span>`;
+function send(){const e=$("in");if(!e)return;const t=e.value;if(!norm(t))return;shut();check(t,match(t))}
+function check(t,k){if(state!="play"&&state!="steal")return;state=state=="steal"?"checkS":"check";$("btns").innerHTML="";$("info").innerHTML=`<span id="pot">„${t.replace(/[<>&]/g,"")}“</span><span>Ist es dabei? …</span>`;
 [0,1,2,3].forEach(i=>tone(180+i*25,.12,i*.18,"triangle",.3));later(()=>judge(k),1100)}
+function listen(){if(state!="play"&&state!="steal")return;if(voice)voice.pause();if(!window.Upd||!Upd.listen){ask();return}Upd.listen(q.q)}
+function heard(list){if(state!="play"&&state!="steal")return;shut();if(!list||!list.length)return;
+for(const t of list){const k=match(t);if(k>=0&&!open[k])return check(t,k)}
+const t=list[0],k=match(t);if(k>=0)return check(t,k);
+const bn=$("bn");if(bn)bn.remove();
+document.body.insertAdjacentHTML("beforeend",`<div id="ov"><p>Ich habe verstanden:</p><h2>„${t.replace(/[<>&]/g,"")}“</h2><p>Das steht nicht auf der Tafel.</p><div>${btn("🎤 Nochmal","shut();listen()","blue")}${btn("✏️ Tippen","shut();ask()")}${btn("✖ Zählt als Fehler","shut();miss()","dim")}</div></div>`)}
 function show(i){open[i]=true;const e=$("a"+i);e.classList.add("open","glow");flipS();later(()=>e.classList.remove("glow"),1200)}
 function judge(k){const steal=state=="checkS";state=steal?"steal":"play";
 if(k>=0&&open[k]){buzz();panel();$("info").insertAdjacentHTML("beforeend",`<span>„${q.a[k].name}“ ist schon offen!</span>`);return}

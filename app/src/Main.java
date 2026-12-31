@@ -4,6 +4,9 @@ import android.content.ClipData;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
+import java.util.ArrayList;
+import org.json.JSONArray;
 import android.webkit.*;
 import java.io.*;
 public class Main extends Activity {
@@ -64,6 +67,21 @@ public class Main extends Activity {
     @JavascriptInterface public int version() {
       try { return Updater.version(text(source().open("version.txt"))); } catch (IOException e) { return 0; }
     }
+    @JavascriptInterface public void listen(final String prompt) {
+      runOnUiThread(new Runnable() {
+        public void run() {
+          Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+          i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "de-DE");
+          i.putExtra(RecognizerIntent.EXTRA_PROMPT, prompt);
+          i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5);
+          try { startActivityForResult(i, 2); }
+          catch (Exception e) {
+            android.widget.Toast.makeText(Main.this, "Keine Spracheingabe auf diesem Handy", android.widget.Toast.LENGTH_LONG).show();
+          }
+        }
+      });
+    }
     @JavascriptInterface public void check() {
       if (busy) return;
       busy = true;
@@ -88,6 +106,12 @@ public class Main extends Activity {
     }
   }
   protected void onActivityResult(int req, int res, Intent d) {
+    if (req == 2) {
+      ArrayList<String> l = d == null ? null : d.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+      if (res == RESULT_OK && l != null)
+        w.evaluateJavascript("window.heard&&heard(" + new JSONArray(l).toString() + ")", null);
+      return;
+    }
     if (req != 1 || pick == null) return;
     Uri[] r = WebChromeClient.FileChooserParams.parseResult(res, d);
     if (res == RESULT_OK && d != null && d.getClipData() != null) {
