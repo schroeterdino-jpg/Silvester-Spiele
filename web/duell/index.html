@@ -86,7 +86,7 @@ function panel(){const i=$("info"),c=$("btns");if(!i)return;[0,1].forEach(t=>doc
 const m=mult()>1?` ×${mult()}`:"";
 const msg={face:"Wer weiß es zuerst? Tippt auf euer Team!",play:`${TN[team]} rät`,steal:`${TN[team]} darf klauen: EIN Versuch!`,done:""}[state];
 i.innerHTML=`<span id="pot">${pot}${m}</span><span>${msg}</span>${state=="play"?`<span id="x">${[0,1,2].map(k=>`<i class="${k<strikes?"hit":""}">✖</i>`).join(" ")}</span>`:""}`;
-c.innerHTML=state=="face"?btn("🔔 "+TN[0],"first(0)","gold")+btn("🔔 "+TN[1],"first(1)","blue"):state=="play"||state=="steal"?btn("🎤 Sprechen","listen()","blue")+btn("✏️ Tippen","ask()")+btn("✖ Keine Antwort","miss()","dim"):state=="reveal"?btn("Restliche Antworten zeigen","reveal()"):state=="next"?btn(round<rounds?"Nächste Runde":"🏆 Zum Ergebnis",round<rounds?"next()":"final()"):""}
+c.innerHTML=state=="face"?btn("🔔 "+TN[0],"first(0)","gold")+btn("🔔 "+TN[1],"first(1)","blue"):state=="play"||state=="steal"?btn("🎤 Sprechen","listen()","blue")+btn("✏️ Tippen","ask()")+btn("✖ Keine Antwort","miss()","dim"):state=="reveal"?"":state=="next"?btn(round<rounds?"Nächste Runde":"🏆 Zum Ergebnis",round<rounds?"next()":"final()"):""}
 function first(t){if(state!="face")return;team=t;state="play";tone(880,.15);tone(1320,.3,.12);say("dbuzz");panel()}
 function ask(){if(state!="play"&&state!="steal")return;document.body.insertAdjacentHTML("beforeend",`<div id="ov"><p>${q.q}</p><input id="in" autocomplete="off" enterkeyhint="done" placeholder="Antwort …" onkeydown="if(event.key=='Enter')send()"><div>${btn("Zurück","shut()","dim")}${btn("Ist es dabei?","send()","blue")}</div></div>`);$("in").focus()}
 function shut(){const o=$("ov");if(o){const i=$("in");if(i)i.blur();o.remove()}}
@@ -116,7 +116,7 @@ function miss(){if(state!="play"&&state!="steal")return;if(Date.now()<lock)retur
 function wrong(steal){buzz();const n=steal?1:strikes+1;document.body.insertAdjacentHTML("beforeend",`<div id="bigx">${"<i>✖</i>".repeat(n)}</div>`);const x=$("bigx");later(()=>x.remove(),1300);
 if(steal){say("miss",500);return award(1-team)}
 strikes++;if(strikes<3){say("miss",500);state="play";panel()}else{team=1-team;state="steal";say("dsteal",600);panel()}}
-function award(t){state="busy";const sum=pot*mult();panel();later(()=>{team=t;score[t]+=sum;$("s"+t).textContent=score[t];applause();state=open.every(x=>x)?"next":"reveal";panel();$("info").innerHTML=`<span id="pot">+${sum}</span><span>für ${TN[t]}!</span>`},1400)}
+function award(t){state="busy";const sum=pot*mult();panel();later(()=>{team=t;score[t]+=sum;$("s"+t).textContent=score[t];applause();state=open.every(x=>x)?"next":"reveal";panel();$("info").innerHTML=`<span id="pot">+${sum}</span><span>für ${TN[t]}!</span>`;if(state=="reveal")later(reveal,2500)},1400)}
 function reveal(){if(state!="reveal")return;state="busy";$("btns").innerHTML="";const rest=q.a.map((_,i)=>i).filter(i=>!open[i]).reverse();const gap=com?3200:900;rest.forEach((i,n)=>later(()=>{show(i);tone(520,.25);later(()=>banner(i),300)},n*gap));later(()=>{state="next";const h=$("info").innerHTML;panel();$("info").innerHTML=h},rest.length*gap)}
 function next(){if(state!="next")return;clear();intro()}
 function final(){if(state!="next")return;clear();state="end";const w=score[0]==score[1]?-1:score[0]>score[1]?0:1;
