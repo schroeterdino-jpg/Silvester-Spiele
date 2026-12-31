@@ -1,0 +1,40 @@
+// Wer malt was + Kinder-Blitz
+TITLES.wer=["🖼️ Wer malt was?","Alle malen dasselbe. Danach erscheinen die Bilder ohne Namen: Wer hat welches gemalt?"];
+TITLES.kids=["🧸 Kinder-Blitz","Ohne Lesen! Schau auf den Fernseher und tippe am Handy das richtige Bild an. Wer schnell ist, bekommt mehr."];
+const MOTIFS=["Ein Schwein mit Hut","Ein Haus am Meer","Ein Monster","Eine Katze auf dem Fahrrad","Ein Schneemann","Dein Lieblingsessen","Ein Feuerwerk","Ein Dinosaurier","Ein Roboter","Eine Prinzessin","Ein Hund mit Brille","Ein Traumauto"];
+const mix=a=>[...a].sort(()=>Math.random()-.5);
+H.wer={start(){const on=active();if(on.length<3){alert("Dafür braucht man mindestens 3 Spieler.");return}
+    clear();R={stage:"paint",art:{},motif:MOTIFS[Math.floor(Math.random()*MOTIFS.length)],ids:on.map(p=>p.id),done:{}};play({stage:"paint",motif:R.motif});
+    let left=75;A.innerHTML=`<p>Alle malen:</p><h1 style="font-size:10vmin">${R.motif}</h1><h1 id="t" style="font-size:18vmin">75</h1><p id="st">Nicht auf die anderen Handys schauen!</p>`;
+    every(()=>{left--;if($("t"))$("t").textContent=Math.max(0,left);if(left<=0)this.show()},1000)},
+  input(p,m){if(R.stage==="paint"){if(m.clr)R.art[p.id]=[];if(Array.isArray(m.seg)){const a=R.art[p.id]=R.art[p.id]||[];for(const s of m.seg.slice(0,200))if(Array.isArray(s)&&a.length<4000)a.push(s.slice(0,4).map(Number))}
+      if(m.done){R.done[p.id]=1;if($("st"))$("st").textContent=Object.keys(R.done).length+" sind fertig";if(active().every(q=>R.done[q.id]))later(()=>this.show(),1200)}}
+    else if(R.stage==="guess"&&p.id!==R.cur&&!R.votes[p.id]&&typeof m.v==="string"){R.votes[p.id]=m.v;beep(800,.08);const n=Object.keys(R.votes).length;if($("st"))$("st").textContent=n+" haben getippt";
+      if(active().filter(q=>q.id!==R.cur).every(q=>R.votes[q.id]))later(()=>this.solve(),600)}},
+  show(){clear();R.order=mix(Object.keys(R.art).filter(id=>R.art[id].length&&byId(id))).slice(0,6);R.i=0;R.gain={};if(!R.order.length){back();return}this.picture()},
+  canvas(){const c=$("cv");if(!c)return;const g=c.getContext("2d");g.lineWidth=7;g.lineCap="round";for(const s of R.art[R.cur]){g.beginPath();g.moveTo(s[0],s[1]);g.lineTo(s[2],s[3]);g.stroke()}},
+  picture(){clear();R.stage="guess";R.cur=R.order[R.i];R.votes={};const names=R.ids.map(id=>byId(id)).filter(Boolean).map(p=>[p.id,p.n]);play({stage:"guess",artist:R.cur,names});
+    let left=20;A.innerHTML=`<p>Bild ${R.i+1} von ${R.order.length} · <b>Wer hat das gemalt?</b> <span id="t">20</span> s</p><canvas id="cv" width="800" height="600"></canvas><p id="st">&nbsp;</p>`;this.canvas();
+    every(()=>{left--;if($("t"))$("t").textContent=Math.max(0,left);if(left<=0)this.solve()},1000)},
+  solve(){if(R.stage!=="guess")return;clear();R.stage="solved";const a=byId(R.cur),right=Object.keys(R.votes).filter(id=>R.votes[id]===R.cur).map(byId).filter(Boolean);
+    for(const q of right)R.gain[q.id]=(R.gain[q.id]||0)+100;R.gain[R.cur]=(R.gain[R.cur]||0)+right.length*20;play({stage:"wait"});
+    A.innerHTML=`<h1 style="color:${a?a.col:"#fff"}">${a?esc(a.n):"?"} war's!</h1><canvas id="cv" width="800" height="600" style="height:52vmin"></canvas><p>${right.length?"Richtig: "+right.map(q=>esc(q.n)).join(", "):"Keiner hat es erraten!"}</p>`;this.canvas();beep(1046,.4,"triangle",.15);
+    B.innerHTML=`<button onclick="H.wer.next()">Weiter ▶</button>`+stopBtn},
+  next(){if(++R.i<R.order.length)return this.picture();const l=Object.keys(R.gain).map(id=>[byId(id),R.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
+    result("Wer malt was?",l,null)}};
+const PICS=["🐶","🐱","🐭","🐰","🦊","🐻","🐼","🐸","🐵","🐷","🐮","🦁","🐯","🐘","🦒","🐧","🐙","🦋","🍎","🍌","🍓","🚗","🚀","⚽","🎈","⭐"];
+const COLORS=[["rot","#e8232a"],["blau","#1677ff"],["gelb","#ffd400"],["grün","#14a83c"],["orange","#ff8a00"],["lila","#8e3cd9"]];
+H.kids={start(){this.n=0;this.gain={};this.task()},
+  task(){clear();const type=this.n%3;let show,opts,sol,text;
+    if(type===0){const o=mix(PICS).slice(0,6);opts=o;sol=Math.floor(Math.random()*6);show=`<div style="font-size:45vmin;line-height:1.1">${o[sol]}</div>`;text="Finde das gleiche Bild!"}
+    else if(type===1){const k=1+Math.floor(Math.random()*9),e=mix(PICS)[0];opts=["1","2","3","4","5","6","7","8","9"];sol=k-1;show=`<div style="font-size:14vmin;max-width:80vmin;line-height:1.25">${e.repeat(k)}</div>`;text="Wie viele sind das?"}
+    else{const o=mix(COLORS),col=o[Math.floor(Math.random()*6)];opts=o.map(c=>"●"+c[1]);sol=o.indexOf(col);show=`<div style="width:42vmin;height:42vmin;border-radius:${Math.random()<.5?"50%":"6vmin"};background:${col[1]};box-shadow:0 0 6vmin ${col[1]}"></div>`;text="Welche Farbe ist das?"}
+    R={sol,ans:{},order:[],open:true};play({stage:"pick",opts,n:this.n});
+    A.innerHTML=`<p>Aufgabe ${this.n+1} von 9</p><h1>${text}</h1>${show}<p id="st">&nbsp;</p>`;beep(660,.2,"triangle",.12);later(()=>this.solve(),15000)},
+  input(p,m){if(!R.open||R.ans[p.id]!=null||typeof m.v!=="number")return;R.ans[p.id]=m.v;R.order.push(p);beep(880,.06);if($("st"))$("st").textContent=R.order.length+" haben getippt";
+    if(active().every(q=>R.ans[q.id]!=null))later(()=>this.solve(),500)},
+  solve(){if(!R.open)return;R.open=false;clear();const right=R.order.filter(p=>R.ans[p.id]===R.sol);
+    right.forEach((p,i)=>this.gain[p.id]=(this.gain[p.id]||0)+Math.max(20,40-i*5));play({stage:"wait",right:right.map(p=>p.id)});
+    $("st").innerHTML=right.length?"🎉 "+right.map(p=>`<b style="color:${p.col}">${esc(p.n)}</b>`).join(", "):"Keiner!";beep(1046,.3,"triangle",.15);
+    later(()=>{if(++this.n<9)return this.task();const l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
+      result(l.length?`🧸 ${esc(l[0][0].n)} gewinnt den Kinder-Blitz!`:"Ende",l,null)},2800)}};

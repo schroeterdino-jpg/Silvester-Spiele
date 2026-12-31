@@ -1,7 +1,7 @@
 // "Rauswurf!" - eigenes Wuerfel-Laufspiel fuer bis zu 6 Spieler auf rundem Brett
 TITLES.ludo=["🎲 Rauswurf!","Mit einer 6 kommst du raus. Wer auf eine fremde Figur zieht, wirft sie raus. Wer zuerst alle Figuren im Ziel hat, gewinnt."];
 const LC=["#ff3cac","#35d6ff","#ffe14d","#4dff91","#ff8a3c","#b98cff"],LN=48;
-H.ludo={start(n){const on=active();if(on.length<2){alert("Dafür braucht man mindestens 2 Spieler.");return}
+H.ludo={opts:[["Los, kurz (2 Figuren)",2],["Los, normal (4 Figuren)",4]],start(n){const on=active();if(on.length<2){alert("Dafür braucht man mindestens 2 Spieler.");return}
     const l=on.slice(0,6),seats={2:[0,3],3:[0,2,4],4:[0,1,3,4],5:[0,1,2,3,4],6:[0,1,2,3,4,5]}[l.length];
     R={n:n||4,pl:l.map((p,i)=>({id:p.id,name:p.n,seat:seats[i],fig:Array(n||4).fill(-1)})),t:0,die:0,msg:on.length>6?"Nur die ersten 6 spielen mit.":"Los geht's!",tries:0};this.turn(true)},
   abs(q,p){return(q.seat*8+p)%LN},

@@ -54,6 +54,13 @@ function render(me){
 function countdown(then){let n=3;const f=()=>{A.innerHTML=`<h1 style="font-size:120px">${n}</h1>`;beep(440,.15)};f();every(()=>{n--;if(n>0)f();else{clear();beep(880,.3);then()}},1000)}
 function press(el,f){el.addEventListener("pointerdown",e=>{e.preventDefault();f()})}
 function tapper(build){const rid=S.rid;L={rid,c:0,sent:0};countdown(()=>{build();every(()=>{if(L.c!==L.sent){L.sent=L.c;tx({t:"in",rid,c:L.c})}},250);every(()=>{if(L.c)tx({t:"in",rid,c:L.c})},1500)})}
+function pad(rid){
+   const cv=$("cv"),g=cv.getContext("2d");g.lineWidth=7;g.lineCap="round";let p=null,batch=[];
+   const pos=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*800),Math.round((e.clientY-r.top)/r.height*600)]};
+   const line=(a,b)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();batch.push([...a,...b])};
+   cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);p=pos(e);line(p,[p[0]+1,p[1]])};cv.onpointermove=e=>{if(!p)return;const q=pos(e);if(Math.hypot(q[0]-p[0],q[1]-p[1])<5)return;line(p,q);p=q};cv.onpointerup=cv.onpointercancel=()=>p=null;
+   every(()=>{if(batch.length){tx({t:"in",rid,seg:batch});batch=[]}},200);$("x").onclick=()=>{g.clearRect(0,0,800,600);batch=[];tx({t:"in",rid,clr:1})}
+}
 const GAMES={
  race(){tapper(()=>{const goal=S.d.goal;let last="";A.innerHTML=`<h1>Tippe abwechselnd!</h1><p id="pr">0 %</p><div class="two"><button id="l" class="blue">⬅️</button><button id="r">➡️</button></div>`;
    for(const k of["l","r"])press($(k),()=>{if(last===k||L.c>=goal)return;last=k;L.c++;$("pr").textContent=Math.round(L.c/goal*100)+" %";if(L.c>=goal){tx({t:"in",rid:L.rid,c:L.c});wait("🏁 Im Ziel!")}})})},
@@ -80,6 +87,25 @@ const GAMES={
    if(d.stage==="roll"){A.innerHTML=h+`<button id="b" class="big" style="background:${d.col}">🎲<br>Würfeln</button>`;if(navigator.vibrate)navigator.vibrate(200);beep(880,.2);press($("b"),()=>{tx({t:"in",rid,roll:1});$("b").textContent="…"});return}
    if(d.stage==="pick"){A.innerHTML=h+d.opts.map(o=>`<button data-i="${o.i|0}" style="background:${d.col};width:92%">${esc(o.t)}</button>`).join("");A.querySelectorAll("button").forEach(b=>b.onclick=()=>{tx({t:"in",rid,fig:+b.dataset.i});wait("Figur zieht …")});return}
    A.innerHTML=h},
+ wer(){const rid=S.rid,d=S.d;
+   if(d.stage==="paint"){A.innerHTML=`<div>Male: <b style="color:#ffe14d;font-size:26px">${esc(d.motif)}</b></div><canvas id="cv" width="800" height="600"></canvas><div><button id="x" class="dim">Alles löschen</button><button id="ok">Fertig ✔</button></div>`;pad(rid);
+     $("ok").onclick=()=>{later(()=>{tx({t:"in",rid,done:1});wait("Fertig!")},300)};return}
+   if(d.stage!=="guess")return wait("Auflösung");
+   if(d.artist===ID)return wait("Das ist dein Bild!","Pssst, nichts verraten.");
+   A.innerHTML=`<h1>Wer hat das gemalt?</h1><div id="o">${d.names.filter(n=>n[0]!==ID).map(n=>`<button class="blue" data-v="${esc(n[0])}">${esc(n[1])}</button>`).join("")}</div>`;
+   A.querySelectorAll("#o button").forEach(b=>b.onclick=()=>{tx({t:"in",rid,v:b.dataset.v});wait("Getippt!",esc(b.textContent))})},
+ kids(){const rid=S.rid,d=S.d;
+   if(d.stage!=="pick"){const ok=(d.right||[]).includes(ID);A.innerHTML=`<div style="font-size:120px">${ok?"🎉":"🙂"}</div><h1>${ok?"Richtig!":"Beim nächsten Mal!"}</h1>`;if(ok)beep(1046,.3,"triangle");return}
+   const three=d.opts.length===9;A.innerHTML=`<div style="display:grid;grid-template-columns:repeat(${three?3:2},minmax(0,1fr));gap:12px;width:100%">${d.opts.map((o,i)=>{const c=String(o).startsWith("●");return`<button data-v="${i}" style="margin:0;padding:0;min-width:0;height:${three?18:22}vh;border-radius:24px;font-size:${three?44:70}px;background:${c?esc(o.slice(1)):"#fff"};color:#10062e">${c?"":esc(o)}</button>`}).join("")}</div>`;
+   A.querySelectorAll("button").forEach(b=>press(b,()=>{tx({t:"in",rid,v:+b.dataset.v});wait("Getippt!")}))},
+ rad(){const rid=S.rid,d=S.d,go=(o,t)=>{tx(Object.assign({t:"in",rid},o));wait(t||"…")};
+   const head=`<h1>${d.who===ID?"Du bist dran!":d.name?esc(d.name)+" ist dran":"Silvester-Rad"}</h1><p>${esc(d.msg||"")}</p>`;
+   if(d.who!==ID||d.stage==="wait"){A.innerHTML=head+"<p>📺 Schau auf den Fernseher</p>";return}
+   if(d.stage==="turn"){if(navigator.vibrate)navigator.vibrate(200);beep(880,.2);A.innerHTML=head+`<p>Dein Rundengeld: <b>${d.pot|0}</b></p><button id="s" class="big">🎡<br>Drehen</button><div><button id="v" class="blue" ${d.vow?"":"disabled style='opacity:.35'"}>Vokal kaufen (300)</button><button id="l" class="dim">Lösen</button></div>`;
+     press($("s"),()=>go({a:"spin"},"Das Rad dreht sich …"));$("v").onclick=()=>go({a:"buy"});$("l").onclick=()=>go({a:"solve"});return}
+   if(d.stage==="solve"){A.innerHTML=head+`<input id="w" maxlength="60" autocomplete="off" placeholder="Die Lösung"><button id="ok">Lösen</button>`;const send=()=>{const v=$("w").value.trim();if(v)go({w:v},"Abgeschickt!")};$("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};return}
+   const list=d.stage==="vowel"?"AEIOUÄÖÜ":"BCDFGHJKLMNPQRSTVWXYZ";A.innerHTML=head+`<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">${[...list].map(c=>`<button data-c="${c}" style="margin:0;width:58px;height:54px;padding:0;border-radius:14px;${String(d.used).includes(c)?"opacity:.2":""}" ${String(d.used).includes(c)?"disabled":""}>${c}</button>`).join("")}</div>`;
+   A.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>go({c:b.dataset.c}))},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
@@ -88,11 +114,7 @@ const GAMES={
    if(S.d.drawer!==ID){A.innerHTML=`<h1>${esc(S.d.name)} malt</h1><p>Was ist das? Schau auf den Fernseher.</p><input id="w" maxlength="24" autocomplete="off" placeholder="Deine Lösung"><button id="ok">Raten</button><p id="h"></p>`;
      const send=()=>{const v=$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});$("h").textContent="Geraten: "+v;$("w").value=""};$("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};return}
    A.innerHTML=`<div>Male: <b id="word" style="color:#ffe14d;font-size:30px">${esc(word||"…")}</b></div><canvas id="cv" width="800" height="600"></canvas><button id="x" class="dim">Alles löschen</button>`;
-   const cv=$("cv"),g=cv.getContext("2d");g.lineWidth=7;g.lineCap="round";let p=null,batch=[];
-   const pos=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*800),Math.round((e.clientY-r.top)/r.height*600)]};
-   const line=(a,b)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();batch.push([...a,...b])};
-   cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);p=pos(e);line(p,[p[0]+1,p[1]])};cv.onpointermove=e=>{if(!p)return;const q=pos(e);if(Math.hypot(q[0]-p[0],q[1]-p[1])<5)return;line(p,q);p=q};cv.onpointerup=cv.onpointercancel=()=>p=null;
-   every(()=>{if(batch.length){tx({t:"in",rid,seg:batch});batch=[]}},200);$("x").onclick=()=>{g.clearRect(0,0,800,600);batch=[];tx({t:"in",rid,clr:1})}}
+   pad(rid)}
 };
 form();if(code&&name)join();
 </script></html>

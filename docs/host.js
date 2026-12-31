@@ -52,7 +52,7 @@ for(const e of[A,B])watch.observe(e,{childList:true,subtree:true});
 const stopBtn=`<button class="dim" onclick="back()">✖ Abbrechen</button>`;
 function intro(g){if(!active().length){alert("Es ist noch niemand dabei.");return}clear();R={};game=g;ph="intro";rid=Date.now();data={};publish();
   A.innerHTML=`<h1 style="font-size:10vmin">${TITLES[g][0]}</h1><p style="max-width:80%">${TITLES[g][1]}</p>${dbl?'<h1>✨ Doppelte Punkte ✨</h1>':""}`;
-  B.innerHTML=(g==="ludo"?`<button onclick="H.ludo.start(2)">▶ Los, kurz (2 Figuren)</button><button onclick="H.ludo.start(4)">▶ Los, normal (4 Figuren)</button>`:`<button onclick="H['${g}'].start()">▶ Los!</button>`)+stopBtn;beep(523,.15);beep(659,.15,"square",.08,.15);beep(784,.3,"square",.08,.3)}
+  B.innerHTML=(H[g].opts?H[g].opts.map(o=>`<button onclick="H.${g}.start(${o[1]})">▶ ${o[0]}</button>`).join(""):`<button onclick="H['${g}'].start()">▶ Los!</button>`)+stopBtn;beep(523,.15);beep(659,.15,"square",.08,.15);beep(784,.3,"square",.08,.3)}
 function play(d){ph="play";rid=Date.now();data=d;publish();B.innerHTML=stopBtn}
 function countdown(then){let n=3;const f=()=>{A.innerHTML=`<h1 style="font-size:35vmin">${n}</h1>`;beep(440,.15)};f();every(()=>{n--;if(n>0)f();else{clear();beep(880,.4);then()}},1000)}
 const PTS=i=>[100,80,65,55,50,45,40,35,30,25][i]||20;
