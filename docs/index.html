@@ -67,6 +67,13 @@ const GAMES={
      function finish(ms){if(done)return;done=true;clearTimeout(t);clearTimeout(miss);res.push(ms);i++;tx({t:"in",rid,ms:res});const f=$("f");f.style.background="#2a0f5e";f.textContent=ms===1000?"Zu früh! 🙈":ms+" ms";beep(ms===1000?150:900,.15);later(next,1400)}
      press($("f"),()=>finish(go?Math.min(999,Math.round(performance.now()-go)):1000))};
    countdown(next)},
+ duell(){const rid=S.rid,d=S.d,q=`<p>${esc(d.q)}</p>`;
+   if(d.stage==="buzz"){A.innerHTML=q+`<button id="b" class="big">BUZZ!</button>`;press($("b"),()=>{tx({t:"in",rid,buzz:1});beep(880,.2);$("b").textContent="✔"});return}
+   if(d.stage==="open")return wait("Auflösung");
+   if(d.who!==ID)return wait(esc(d.name)+" ist dran",esc(d.q));
+   beep(880,.3);if(navigator.vibrate)navigator.vibrate(300);
+   A.innerHTML=`<h1>${d.stage==="steal"?"Klauen!":"Du bist dran!"}</h1>${q}<input id="w" maxlength="40" autocomplete="off" placeholder="Deine Antwort"><button id="ok">Abschicken</button>`;
+   const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v))};$("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()}},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
