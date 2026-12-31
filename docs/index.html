@@ -24,7 +24,7 @@ function join(){const c=$("c").value.trim(),n=$("n").value.trim();if(!/^\d{4}$/.
   later(()=>{if(!S)A.innerHTML=`<h1>Kein Spiel gefunden</h1><p>Stimmt der Code? Ist der Fernseher noch an?</p><button onclick="leave()">Nochmal</button>`},12000);
 }
 function bossBar(){const b=$("boss");let h="",top=false;
-  if(S&&S.pl.some(p=>p[0]===ID)){if(S.boss===ID){top=S.ph==="play";h=(S.btns||[]).map((t,i)=>`<button class="${/Los|Weiter|✔ Werten|Nächstes|Punkte/.test(t)?"":"blue"}" onclick="cmd(${i})">${esc(t)}</button>`).join("")}
+  if(S&&S.pl.some(p=>p[0]===ID)){if(S.boss===ID){top=S.ph==="play";h=(S.btns||[]).map((t,i)=>`<button class="${/Los|Weiter|✔ Werten|Nächstes|Punkte|Auflösen|Nochmal/.test(t)?"":"blue"}" onclick="cmd(${i})">${esc(t)}</button>`).join("")}
     else if(!S.boss&&S.ph==="lobby")h=`<button class="blue" onclick="tx({t:'boss'})">👑 Ich leite das Spiel</button>`}
   b.className=top?"top":"";if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
 function cmd(i){const a=S.btns[i];if(/Abbrechen|werten$/.test(a)&&!confirm("Spiel wirklich beenden?"))return;tx({t:"cmd",a})}
@@ -106,6 +106,10 @@ const GAMES={
    if(d.stage==="solve"){A.innerHTML=head+`<input id="w" maxlength="60" autocomplete="off" placeholder="Die Lösung"><button id="ok">Lösen</button>`;const send=()=>{const v=$("w").value.trim();if(v)go({w:v},"Abgeschickt!")};$("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};return}
    const list=d.stage==="vowel"?"AEIOUÄÖÜ":"BCDFGHJKLMNPQRSTVWXYZ";A.innerHTML=head+`<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px">${[...list].map(c=>`<button data-c="${c}" style="margin:0;width:58px;height:54px;padding:0;border-radius:14px;${String(d.used).includes(c)?"opacity:.2":""}" ${String(d.used).includes(c)?"disabled":""}>${c}</button>`).join("")}</div>`;
    A.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>go({c:b.dataset.c}))},
+ musik(){const rid=S.rid,d=S.d;
+   if(d.stage!=="type"){A.innerHTML=`<p>Das war:</p><h1>${esc(d.title||"")}</h1><p>${esc(d.artist||"")}</p><p>📺 Schau auf den Fernseher</p>`;return}
+   A.innerHTML=`<h1>🎵 Welches Lied?</h1><input id="ti" maxlength="60" autocomplete="off" placeholder="Titel"><input id="ar" maxlength="60" autocomplete="off" placeholder="Interpret"><button id="ok">Abschicken</button>`;
+   const send=()=>{const t=$("ti").value.trim(),a=$("ar").value.trim();if(!t&&!a)return;const msg={t:"in",rid,title:t,artist:a};tx({...msg});wait("Abgeschickt!",esc(t)+" · "+esc(a))};$("ok").onclick=send;$("ar").onkeydown=e=>{if(e.key==="Enter")send()}},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};

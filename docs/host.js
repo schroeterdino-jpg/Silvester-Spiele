@@ -41,9 +41,9 @@ function lobby(){ph="lobby";game="";
 function buttons(){
   B.innerHTML=Object.keys(TITLES).map(k=>`<button onclick="intro('${k}')">${TITLES[k][0]}</button>`).join("")+`<button class="blue" onclick="teams=!teams;save();publish();back()">Teams: ${teams?"an":"aus"}</button><button class="blue" onclick="dbl=!dbl;back()">Doppelt: ${dbl?"an":"aus"}</button><button class="dim" onclick="final()">🏆 Siegerehrung</button><button class="dim" onclick="reset()">Neu</button>`;
 }
-function back(){clear();R={};lastLobby="";lobby();publish()}
+function back(){if(window.H&&H.musik){H.musik.run=0;H.musik.stop()}clear();R={};lastLobby="";lobby();publish()}
 function kick(i){if(confirm(P[i].n+" entfernen?")){P.splice(i,1);save();back()}}
-function reset(){if(!confirm("Wirklich alles neu? Alle Punkte sind dann weg."))return;net.pub("sil26/"+code+"/all",{t:"end"},true);P=[];tries=0;dbl=false;clear();start();save()}
+function reset(){if(H.musik)H.musik.stop();if(!confirm("Wirklich alles neu? Alle Punkte sind dann weg."))return;net.pub("sil26/"+code+"/all",{t:"end"},true);P=[];tries=0;dbl=false;clear();start();save()}
 // Knoepfe, die der Spielleiter auch vom Handy aus druecken darf
 function remote(){return[...A.querySelectorAll('[onclick^="H.letter"]'),...B.querySelectorAll("button")].filter(e=>e.textContent!=="Neu")}
 function label(e){const t=[...e.children].map(c=>c.textContent).join(": ");return t?((e.getAttribute("style")||"").includes("line-through")?"✖ ":"")+t:e.textContent}
