@@ -1166,13 +1166,16 @@ H.musik={audio:new Audio(),start(){this.n=0;this.gain={};this.load()},
     A.innerHTML=`<h1>Kein Lied ladbar</h1><p>Ist der Fernseher im Internet?</p>`;B.innerHTML=`<button onclick="H.musik.load()">Nochmal ▶</button>`+stopBtn},
   play(){this.audio.currentTime=0;this.audio.play().then(()=>this.ask()).catch(()=>{
       A.innerHTML=`<h1>🔇 Ton ist gesperrt</h1><p>Einmal mit der Fernbedienung auf den Knopf klicken:</p><button style="font-size:8vmin" onclick="H.musik.play()">🔊 Ton an</button>`})},
-  ask(){clear();R={ans:{},order:[],open:true};play({n:this.n,stage:"type"});let left=30;
+  ask(){clear();this.since=Date.now();R={ans:{},order:[],open:true};play({n:this.n,stage:"type"});let left=30;
     A.innerHTML=`<p>Lied ${this.n+1} von 10</p><h1 style="font-size:20vmin">🎵</h1><h1 id="t" style="font-size:16vmin">30</h1><p id="st">Titel und Interpret ins Handy tippen!</p>`;
     B.innerHTML=`<button onclick="H.musik.solve()">Auflösen</button>`+stopBtn;
     every(()=>{left--;if($("t"))$("t").textContent=Math.max(0,left);if(left<=0)this.solve()},1000)},
   input(p,m){if(!R.open||R.ans[p.id])return;R.ans[p.id]={t:String(m.title||"").slice(0,60),a:String(m.artist||"").slice(0,60)};R.order.push(p);beep(880,.05);
     if($("st"))$("st").textContent=R.order.length+" haben getippt";if(active().every(q=>R.ans[q.id]))later(()=>this.solve(),600)},
-  solve(){if(!R.open)return;R.open=false;clear();this.stop();const s=this.song;let bonus=30;const rows=[];
+  solve(){if(!R.open)return;
+    // Das Lied laeuft mindestens 6 Sekunden, bevor aufgeloest wird
+    const rest=6000-(Date.now()-this.since);if(rest>0){if(!R.warte){R.warte=true;const r=R;setTimeout(()=>{if(R===r&&game==="musik"&&ph==="play"){r.warte=false;this.solve()}},rest)}return}
+    R.open=false;clear();const s=this.song;let bonus=30;const rows=[];
     for(const p of R.order){const x=R.ans[p.id],t=titleOk(x.t,s.t),a=artistOk(x.a,s.a);let pts=(t?100:0)+(a?50:0);if(pts){pts+=bonus;bonus=Math.max(0,bonus-10)}
       if(pts)this.gain[p.id]=(this.gain[p.id]||0)+pts;rows.push(`<div style="color:${p.col}"><span>${esc(p.n)}</span><span>${t?"✅":"❌"} Titel &nbsp;${a?"✅":"❌"} Interpret &nbsp;+${pts*(dbl?2:1)}</span></div>`)}
     play({stage:"wait",title:s.t,artist:s.a});this.n++;
