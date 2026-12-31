@@ -1,0 +1,51 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+body{margin:0;background:#14102B;color:#fff;font-family:system-ui;text-align:center;height:100vh;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;user-select:none}
+button{font:700 18px system-ui;border:0;border-radius:30px;padding:8px 18px;margin:3px;background:#FFD447;color:#14102B}
+.off{background:#2A2350;color:#fff}h2{margin:4px}p{margin:6px}
+#pic{font-size:32vh;line-height:1.15}#word{font-size:13vh;line-height:1.1;font-weight:800;max-width:96vw}
+#how{font:700 6vh system-ui;background:#fff;color:#14102B;border-radius:30px;padding:4px 18px}
+.side{position:fixed;bottom:8px;font-size:16px;opacity:.85}
+.fw{position:fixed;font-size:12vh;pointer-events:none;animation:f 1.3s infinite}@keyframes f{from{transform:scale(.2)}to{transform:scale(1.8);opacity:0}}
+#wheel{flex-shrink:0;width:38vh;height:38vh;border-radius:50%;background:conic-gradient(#FFD447 0 60deg,#FF5D8F 0 120deg,#7FE7D9 0 180deg,#B9A6FF 0 240deg,#FFB86B 0 300deg,#C8E66B 0);position:relative;transition:transform 2.5s cubic-bezier(.15,.7,.2,1)}
+#wheel span{position:absolute;inset:0;font-size:7vh;padding-top:3vh}
+</style></head><body><script>
+const P=s=>s.split(",").map(x=>x.split(" "));
+const CATS={"🐘 Tiere":P("🐘 Elefant,🦁 Löwe,🐒 Affe,🐸 Frosch,🐧 Pinguin,🐍 Schlange,🦒 Giraffe,🐔 Huhn,🐶 Hund,🐱 Katze,🐄 Kuh,🐷 Schwein,🐴 Pferd,🐰 Hase,🦈 Hai,🐊 Krokodil,🦋 Schmetterling,🐢 Schildkröte,🦘 Känguru,🦉 Eule,🐝 Biene,🐻 Bär,🦆 Ente,🐭 Maus"),
+"🍕 Essen":P("🍕 Pizza,🍌 Banane,🍦 Eis,🍝 Spaghetti,🍔 Burger,🍎 Apfel,🍓 Erdbeere,🥕 Karotte,🍿 Popcorn,🍩 Donut,🍉 Melone,🍋 Zitrone,🥨 Brezel,🍫 Schokolade,🌭 Würstchen,🥞 Pfannkuchen"),
+"⚽ Tun":P("⚽ Fußball,🏊 Schwimmen,🚴 Radfahren,🪥 Zähneputzen,😴 Schlafen,💃 Tanzen,🎣 Angeln,🧗 Klettern,🍳 Kochen,🤧 Niesen,🎤 Singen,⛷️ Skifahren,🚿 Duschen,🥊 Boxen,🎸 Gitarre,🏇 Reiten"),
+"🏰 Märchen":P("👸 Prinzessin,🐉 Drache,🧙 Zauberer,🤴 König,🧚 Fee,🐺 Wolf,🧜 Meerjungfrau,🏴‍☠️ Pirat,👻 Gespenst,🦄 Einhorn,🤖 Roboter,🦸 Superheld,🎅 Weihnachtsmann,🧛 Vampir"),
+"🎆 Silvester":P("🎆 Feuerwerk,🚀 Rakete,🍀 Kleeblatt,🐖 Glücksschwein,🕛 Mitternacht,🥂 Anstoßen,🎉 Party,🎩 Zylinder,🧨 Böller,🫕 Fondue,🍄 Glückspilz,🤗 Umarmung")};
+const Q=(e,s)=>s.split(",").map(x=>[e,x]);
+CATS["❓ Wer bin ich?"]=Q("❓","Micky Maus,Donald Duck,Elsa,Olaf,Simba,Nemo,Spider-Man,Batman,Superman,Harry Potter,Pippi Langstrumpf,Biene Maja,Benjamin Blümchen,Bibi Blocksberg,SpongeBob,Peppa Wutz,Aschenputtel,Schneewittchen,Rotkäppchen,Peter Pan,Pinocchio,Shrek,Super Mario,Pikachu,Minnie Maus,Winnie Puuh,Die Eiskönigin Anna,Sandmännchen,Räuber Hotzenplotz,Urmel");
+CATS["🎬 Stars"]=Q("🎬","Til Schweiger,Matthias Schweighöfer,Elyas M'Barek,Bud Spencer,Terence Hill,Arnold Schwarzenegger,Tom Hanks,Johnny Depp,Brad Pitt,Julia Roberts,Leonardo DiCaprio,Jackie Chan,Sylvester Stallone,Bruce Willis,Will Smith,Dwayne Johnson,Heidi Klum,Dieter Bohlen,Günther Jauch,Stefan Raab,Otto Waalkes,Michael Bully Herbig,Helene Fischer,Udo Lindenberg,Herbert Grönemeyer,Michael Jackson,Madonna,Elvis Presley,Taylor Swift,Manuel Neuer,Cristiano Ronaldo,Lionel Messi,Mr. Bean,Charlie Chaplin,Marilyn Monroe,Angela Merkel");
+CATS["🎭 Pantomime"]=Q("🎭","Zähne putzen,Einen Hund ausführen,Fenster putzen,Pizza backen,Rasen mähen,Angeln gehen,Ein Baby wickeln,Auto waschen,Schneeball werfen,Feuerwerk anzünden,Sekt öffnen,Gitarre spielen,Seil ziehen,Aufzug fahren,Haare föhnen,Einschlafen,Gewichte heben,Geschenk auspacken,Zelt aufbauen,Kaugummi am Schuh,Scharfes Essen,Stau,Wecker klingelt,Ski fahren,Kuh melken,Spinne entdecken,Selfie machen,Koffer tragen,Eis schlecken,Roboter tanzen");
+const HOWC={"❓ Wer bin ich?":"❓ Stell Fragen: Ja oder Nein","🎬 Stars":"❓ Wer bin ich? Ja/Nein-Fragen","🎭 Pantomime":"🤸 Nur vormachen"};
+const HOW=["🗣️ Erklären","🤸 Nur vormachen","🔊 Nur Geräusche"];
+const on={};Object.keys(CATS).forEach(c=>on[c]=1);
+let pts=[0,0],team=0,secs=60,deck=[],end=0,got=0,cur,gold,armed=false,busy=true,t,ac;
+const b=document.body,R=x=>x[Math.random()*x.length|0];
+function beep(f,d){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.2;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function menu(){clearTimeout(t);busy=true;b.style.background="";
+b.innerHTML="<h2>🤳 Stirnraten</h2><div>"+Object.keys(CATS).map(c=>`<button class="${on[c]?"":"off"}" onclick="on['${c}']^=1;menu()">${c}</button>`).join("")+`</div><div>${[45,60,90].map(s=>`<button class="${s==secs?"":"off"}" onclick="secs=${s};menu()">${s} Sek.</button>`).join("")}</div><p>Team 1: ${pts[0]} ⭐ · Team 2: ${pts[1]} ⭐</p><button onclick="spin()">Team ${team+1}: Los!</button><button class="off" onclick="pts=[0,0];team=0;menu()">Punkte löschen</button>`}
+const JOKER=[["⭐","Doppelte Punkte"],["☝️","Nur EIN Wort sagen"],["🦩","Auf einem Bein"],["🐢","Alles in Zeitlupe"],["⏱️","15 Sekunden extra"],["🐭","Mit Piepsstimme"]];
+let joker=0;
+function spin(){if(!Object.keys(CATS).some(c=>on[c]))return;busy=true;joker=Math.random()*6|0;
+b.innerHTML=`<h2>Team ${team+1}: Joker-Rad</h2><div style="font-size:7vh">▼</div><div id="wheel">${JOKER.map((j,i)=>`<span style="transform:rotate(${i*60+30}deg)">${j[0]}</span>`).join("")}</div><h2 id="res">…</h2>`;
+const w=document.getElementById("wheel");w.getBoundingClientRect();w.style.transform=`rotate(${1800-joker*60-30}deg)`;
+for(let i=0;i<18;i++)setTimeout(()=>beep(700,.04),i*i*7.5);
+t=setTimeout(()=>{document.getElementById("res").textContent=JOKER[joker].join(" ");beep(1200,.4);b.insertAdjacentHTML("beforeend",'<button onclick="ready()">Los!</button>')},2600)}
+function ready(){deck=Object.keys(CATS).filter(c=>on[c]).flatMap(c=>CATS[c]);if(!deck.length)return;deck.sort(()=>Math.random()-.5);got=0;let n=3;
+const step=()=>{if(!n){end=Date.now()+(secs+(joker==4?15:0))*1000;busy=false;armed=false;card();return clock()}b.innerHTML=`<h2>Handy an die Stirn!</h2><div id="pic">${n--}</div>`;beep(500,.15);t=setTimeout(step,1000)};step()}
+function card(){cur=deck.pop();if(!cur)return over();gold=Math.random()<.15;const cat=Object.keys(HOWC).find(c=>CATS[c].includes(cur)),how=cat?HOWC[cat]:joker==1||joker==5?HOW[0]:joker==3?HOW[1]:R(HOW);b.style.background=gold?"#8A6A00":R(["#14102B","#3B1C5A","#0F3D4C","#4C1630"]);
+b.innerHTML=`<div id="clock"></div><div>${JOKER[joker].join(" ")}</div><div id="how">${how}${gold?" · ⭐ zählt doppelt":""}</div><div id="pic">${cur[0]}</div><div id="word">${cur[1]}</div><button class="side off" style="left:8px" onclick="hit(false)">Weiter</button><button class="side" style="right:8px" onclick="hit(true)">Richtig ✔</button>`;show()}
+function show(){const c=document.getElementById("clock");if(c)c.textContent="⏱ "+Math.max(0,Math.ceil((end-Date.now())/1000))}
+function clock(){if(Date.now()>=end)return over();show();if(end-Date.now()<10000)beep(900,.05);t=setTimeout(clock,500)}
+function hit(ok){if(busy)return;busy=true;clearTimeout(t);if(ok){got+=(gold?2:1)*(joker==0?2:1);beep(1200,.25)}else beep(200,.25);navigator.vibrate&&navigator.vibrate(ok?150:60);
+b.style.background=ok?"#1E7A3C":"#8B2332";b.innerHTML=`<div id="pic">${ok?"✅":"⏭️"}</div>`;t=setTimeout(()=>{busy=false;card();if(!busy)clock()},800)}
+addEventListener("devicemotion",e=>{const z=e.accelerationIncludingGravity&&e.accelerationIncludingGravity.z;if(z==null||busy)return;if(Math.abs(z)<3.5)armed=true;else if(armed&&Math.abs(z)>7){armed=false;hit(z<0)}});
+function over(){clearTimeout(t);busy=true;end=0;pts[team]+=got;const who=team+1;team^=1;b.style.background="";beep(300,1);
+b.innerHTML=`<h1>⏰ Zeit um!</h1><h2>Team ${who}: ${got} ⭐</h2><p>Team 1: ${pts[0]} · Team 2: ${pts[1]}</p><button onclick="menu()">Weiter</button>`;
+for(let i=0;i<14;i++){const e=document.createElement("div");e.className="fw";e.textContent=R(["🎆","🎇","✨","🎉"]);e.style.cssText=`left:${Math.random()*90}vw;top:${Math.random()*80}vh;animation-delay:${Math.random()}s`;b.appendChild(e)}}
+function back(){if(b.querySelector("h2")?.textContent.includes("Stirnraten"))return false;clearTimeout(t);end=0;menu();return true}
+menu();
+</script></body></html>

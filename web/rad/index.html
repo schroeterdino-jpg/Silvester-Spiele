@@ -1,0 +1,94 @@
+<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}body{margin:0;height:100vh;overflow:hidden;color:#fff;font-family:system-ui;text-align:center;background:radial-gradient(circle at 50% 0,#4b2a9e,#160b3d 60%,#070318);display:flex;flex-direction:column;align-items:center;justify-content:center}
+button{font:800 4.6vh system-ui;border:0;border-radius:9vh;padding:2.2vh 3.4vh;margin:.6vh;background:linear-gradient(#ffe889,#ffb300);color:#2a1500;box-shadow:0 .7vh 0 #8a5a00}.off{background:linear-gradient(#5b4bb0,#362a78);color:#fff;box-shadow:0 .7vh 0 #1c1445}button:disabled{opacity:.25}
+h1{font-size:11vh;margin:1vh;color:#ffd447;text-shadow:0 0 3vh #ffb300}
+#sc{display:flex;gap:1vw;justify-content:center}.s{min-width:14vw;border:.6vh solid #5b4bb0;border-radius:2vh;padding:0 1vw;background:#1a1050;font:700 3.4vh system-ui}.s b{display:block;font-size:5vh;color:#ffd447}.on{border-color:#ffd447;box-shadow:0 0 3vh #ffd447}
+#board{background:#0a1a4a;border:1vh solid #ffd447;border-radius:3vh;padding:1.2vh;margin:1vh 0;box-shadow:0 0 5vh #3da5ff,inset 0 0 4vh #000}
+.row{display:flex}.t{width:5.6vw;height:9.6vh;margin:.35vh .2vw;border-radius:.8vh;background:linear-gradient(#0f7a5c,#07503c);font:900 7vh/9.6vh system-ui;color:#111}
+.t.f{background:linear-gradient(#fff,#dfe9ff);box-shadow:0 0 2.2vh #bfe0ff}.t.hit{background:#3da5ff;box-shadow:0 0 4vh #7fd0ff;animation:p .5s infinite alternate}.t.flip{animation:fl .5s}
+@keyframes fl{from{transform:rotateY(90deg);background:#7fd0ff}}@keyframes p{to{background:#d8f1ff}}
+#msg{font:800 4.4vh system-ui;margin:.6vh;color:#fff;text-shadow:0 0 1.5vh #000}#cat{font:900 8.5vh/1.1 system-ui;color:#ffd447;text-transform:uppercase;text-shadow:0 0 2.5vh #ffb300;margin-bottom:.6vh}#cat small{font:700 3.4vh system-ui;color:#9fd0ff;text-shadow:none;margin-left:2vw;text-transform:none}
+.k{width:4.2vw;height:9.6vh;padding:0;margin:.3vh .18vw;border-radius:1.4vh;font-size:5vh;box-shadow:0 .5vh 0 #8a5a00}.v{background:linear-gradient(#ffb0cc,#ff4f8b);box-shadow:0 .5vh 0 #8a1f45}
+#ov{position:fixed;inset:0;background:radial-gradient(circle,#3b1f8a,#070318 75%);display:flex;align-items:center;justify-content:center;gap:4vw;z-index:5}
+#wh{position:relative;width:94vh;height:94vh}#wh svg{width:100%;height:100%;filter:drop-shadow(0 0 4vh #ffd447)}#rot{transform-origin:200px 200px;transition:transform 4s cubic-bezier(.12,.65,.1,1)}
+#ptr{position:absolute;top:-1vh;left:50%;margin-left:-4vh;border:4vh solid transparent;border-top:9vh solid #fff;filter:drop-shadow(0 0 1.5vh #000)}
+#res{width:34vw;font:900 8vh system-ui;color:#ffd447}
+.fw{position:fixed;font-size:12vh;pointer-events:none;z-index:9;animation:f 1.3s infinite}@keyframes f{from{transform:scale(.2)}to{transform:scale(1.8);opacity:0}}
+input{width:14vw;margin:2vh .5vw;padding:2vh 1vw;font:800 5vh system-ui;text-align:center;border:.6vh solid #ffd447;border-radius:2vh;background:#1a1050;color:#fff}
+</style></head><body><script>
+const P=(c,s)=>s.split(",").map(w=>[c,w]);
+const K=[...P("Tier","ELEFANT,GIRAFFE,PINGUIN,KROKODIL,SCHMETTERLING,EICHHÖRNCHEN,DELFIN,PAPAGEI,SCHILDKRÖTE,MEERSCHWEINCHEN,KÄNGURU,MARIENKÄFER"),...P("Essen","PIZZA,PFANNKUCHEN,SCHOKOLADE,ERDBEERE,SPAGHETTI,VANILLEEIS,BANANE,POPCORN,WASSERMELONE,GUMMIBÄRCHEN"),...P("Silvester","FEUERWERK,RAKETE,GLÜCKSSCHWEIN,KLEEBLATT,MITTERNACHT,KONFETTI,LUFTSCHLANGE,WUNDERKERZE,SCHORNSTEINFEGER,NEUJAHR"),...P("Spielen","SCHAUKEL,RUTSCHE,FAHRRAD,LUFTBALLON,SANDKASTEN,SCHNEEMANN,TEDDYBÄR,PUZZLE"),...P("Märchen","PRINZESSIN,DRACHE,ZAUBERER,ROTKÄPPCHEN,SCHNEEWITTCHEN,EINHORN")];
+const E=[...P("Sprichwort","ENDE GUT ALLES GUT,ÜBUNG MACHT DEN MEISTER,MORGENSTUND HAT GOLD IM MUND,AUS DEN AUGEN AUS DEM SINN,WER ZUERST KOMMT MAHLT ZUERST,DER APFEL FÄLLT NICHT WEIT VOM STAMM,LÜGEN HABEN KURZE BEINE,ALLER ANFANG IST SCHWER,OHNE FLEISS KEIN PREIS,STILLE WASSER SIND TIEF"),...P("Silvester","EIN GUTES NEUES JAHR,GUTE VORSÄTZE,BLEIGIESSEN UM MITTERNACHT,RAKETEN AM HIMMEL,RUTSCH GUT REIN,DINNER FOR ONE,FONDUE MIT DER FAMILIE"),...P("Stadt","HAMBURG,SCHWARZENBEK,AMSTERDAM,BARCELONA,ISTANBUL,KOPENHAGEN,WARSCHAU"),...P("Alltag","KAFFEEMASCHINE,FERNBEDIENUNG,WASCHMASCHINE,FEIERABEND,WOCHENENDE,SPÄTSCHICHT,GEHALTSERHÖHUNG,PARKPLATZSUCHE,URLAUBSREIF")];
+const W=[300,500,"BANKROTT",400,600,250,"AUSSETZEN",800,350,450,"EXTRA",1000,300,550,"BANKROTT",700,400,500,250,2000,350,600,450,900];
+const COL=["#ff4f8b","#3dc8ff","#ffb300","#8d5bff","#2fd38a","#ff7a3d"];
+const b=document.body,R=x=>x[Math.random()*x.length|0],V="AEIOUÄÖÜ",ABC="BCDFGHJKLMNPQRSTVWXYZ",COST=300,ROUNDS=3;
+let n=3,lvl=0,bank,pot,extra,turn=0,rnd,word,cat,got,val=0,state="menu",msg,rot=0,used=[],ac,timers=[],fresh="",picks,left;
+const later=(f,ms)=>timers.push(setTimeout(f,ms));
+function tone(f,d,at=0,type="sine",vol=.25){try{ac=ac||new AudioContext();ac.resume();const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+at;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g);g.connect(ac.destination);o.start(s);o.stop(s+d)}catch(e){}}
+const ding=()=>{tone(1318,.5);tone(1976,.6,.04)},buzz=()=>tone(110,.7,0,"sawtooth",.2),fanfare=()=>[523,659,784,1046,784,1046].forEach((f,i)=>tone(f,.35,i*.14,"square",.12));
+const CN={start:2,round:2,spin:4,bankrott:3,aus:2,extra:2,high:2,jackpot:1,hit:5,many:2,miss:3,vowel:2,solve:2,right:2,wrong:2,final:1,ten:1,time:1,winner:1};
+let com=true,voice,last={};
+function play(f,then){if(voice)voice.pause();voice=new Audio(`v/${f}.mp3`);if(then)voice.onended=then;voice.play().catch(()=>{})}
+function say(k,d=0,then){if(!com)return;later(()=>{let i=Math.random()*CN[k]|0;if(i==last[k])i=(i+1)%CN[k];last[k]=i;play(k+i,then)},d)}
+const KNOWN=["julia","dino","patrick","steffi","simone","isabel"];
+const known=p=>{const x=nm(p).toLowerCase();return KNOWN.includes(x)?x:null};
+const euro=(v,then)=>{if(com&&v>=250&&v<=12000&&v%50==0)play("e"+v,then)};
+function call(p,e){if(!com)return;const x=known(p);if(x)play(`n_${x}_${e}${e=="zug"?Math.random()*2|0:0}`);else if(e=="zug")play("n___zug"+(Math.random()*2|0))}
+function noise(d,f,at=0,vol=.3,q=.8){try{ac=ac||new AudioContext();ac.resume();const s=ac.currentTime+at,buf=ac.createBuffer(1,ac.sampleRate*d|0,ac.sampleRate),x=buf.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;const n=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();n.buffer=buf;fl.type="bandpass";fl.frequency.value=f;fl.Q.value=q;g.gain.setValueAtTime(.001,s);g.gain.linearRampToValueAtTime(vol,s+d*.15);g.gain.exponentialRampToValueAtTime(.001,s+d);n.connect(fl);fl.connect(g);g.connect(ac.destination);n.start(s)}catch(e){}}
+const applause=()=>{for(let i=0;i<90;i++)noise(.06,1200+Math.random()*2000,Math.random()*2.6,.35*(1-i/130))},whoosh=()=>noise(.6,700,0,.5),
+wah=()=>[392,370,349,294].forEach((f,i)=>tone(f,i==3?1:.3,i*.3,"sawtooth",.18)),sparkle=()=>[1046,1318,1568,2093,2637].forEach((f,i)=>tone(f,.25,i*.07,"triangle",.2)),
+drum=(d)=>{for(let i=0;i<d*22;i++)noise(.07,180,i/22,.15+.35*i/(d*22),1.5)};
+function clear(){if(voice)voice.pause();timers.forEach(clearTimeout);timers=[];document.querySelectorAll(".fw").forEach(e=>e.remove())}
+function fire(){for(let i=0;i<22;i++){const e=document.createElement("div");e.className="fw";e.textContent=R(["🎆","🎇","✨","🎉"]);e.style.cssText=`left:${Math.random()*92}vw;top:${Math.random()*80}vh;animation-delay:${Math.random()}s`;b.appendChild(e);later(()=>e.remove(),5000)}}
+function menu(){clear();state="menu";b.innerHTML="<h1>🎡 Silvester-Rad</h1><div>"+[2,3,4,5,6].map(i=>`<button class="${i==n?"":"off"}" onclick="n=${i};menu()">${i} Spieler</button>`).join("")+"</div><div>"+["Kinder (leicht)","Erwachsene"].map((x,i)=>`<button class="${i==lvl?"":"off"}" onclick="lvl=${i};menu()">${x}</button>`).join("")+`</div><button class="off" onclick="com=!com;menu()">🎤 Kommentator ${com?"an":"aus"}</button><button onclick="names()">Weiter</button>`}
+let NM=[];try{NM=JSON.parse(localStorage.getItem("nm"))||[]}catch(e){}
+const nm=i=>(NM[i]||"").replace(/[<>&"']/g,"").trim()||"Spieler "+(i+1);
+function names(){state="names";b.innerHTML='<div id="msg">Wie heißt ihr?</div><div>'+[...Array(n).keys()].map(i=>`<input maxlength="10" placeholder="Spieler ${i+1}" value="${(NM[i]||"").replace(/[<>&"']/g,"")}" oninput="setName(${i},this.value)" onkeydown="if(event.key=='Enter')this.blur()">`).join("")+'</div><div><button class="off" onclick="menu()">Zurück</button><button onclick="start()">Los!</button></div>'}
+function setName(i,v){NM[i]=v;try{localStorage.setItem("nm",JSON.stringify(NM))}catch(e){}}
+function start(){bank=Array(n).fill(0);extra=Array(n).fill(0);turn=0;rnd=0;fanfare();round();say("start",900,()=>call(turn,"los"))}
+function draw(){const L=lvl?E:K;let f=L.filter(x=>!used.includes(x[1]));if(!f.length){used=[];f=L}[cat,word]=R(f);used.push(word);got=new Set();fresh=""}
+function round(){clear();whoosh();rnd++;if(rnd>1)say("round",200,()=>call(turn,"los"));draw();pot=Array(n).fill(0);state="turn";msg=`${nm(turn)}: Dreh das Rad!`;view()}
+function lines(){const out=[""];for(const w of word.split(" ")){const l=out[out.length-1];if(!l)out[out.length-1]=w;else if(l.length+1+w.length<=14)out[out.length-1]=l+" "+w;else out.push(w)}while(out.length<3)out.length%2?out.push(""):out.unshift("");return out}
+function board(){const all=state=="won"||state=="check";return`<div id="board">${lines().map(l=>{const a=(16-l.length)/2|0;return`<div class="row">${[...Array(16)].map((_,i)=>{const c=l[i-a];if(!c||c==" ")return'<div class="t"></div>';const show=got.has(c)||all;return`<div class="t f ${fresh==c?"flip":""}">${show?c:""}</div>`}).join("")}</div>`}).join("")}</div>`}
+const open=c=>[...word].includes(c);
+const done=()=>[...word].every(c=>c==" "||got.has(c));
+function keys(list,cls,dis){return"<div>"+[...list].map(c=>`<button class="k ${cls}" ${got.has(c)||dis?"disabled":""} onclick="pick('${c}')">${c}</button>`).join("")+"</div>"}
+function view(){let c="";
+if(state=="turn"){const rest=[...ABC].some(x=>open(x)&&!got.has(x));c=`${rest?'<button onclick="wheel()">🎡 Rad drehen</button>':""}<button class="off" ${pot[turn]<COST?"disabled":""} onclick="buy()">Vokal kaufen (${COST})</button><button class="off" onclick="solve()">Lösen</button>`}
+else if(state=="letter")c=keys(ABC,"");
+else if(state=="vowel")c=keys(V,"v")+'<button class="off" onclick="state=\'turn\';view()">Zurück</button>';
+else if(state=="solve")c='<button onclick="state=\'check\';msg=\'Richtig gelöst?\';ding();view()">Lösung zeigen</button>';
+else if(state=="check")c='<button onclick="judge(1)">✅ Richtig</button><button class="off" onclick="judge(0)">❌ Falsch</button>';
+else if(state=="won")c=rnd<ROUNDS?'<button onclick="round()">Nächste Runde</button>':'<button onclick="finale()">🏆 Zum Finale</button>';
+else if(state=="fpick")c=(picks.c<3?keys(ABC,""):keys(V,"v"));
+else if(state=="fsolve")c='<button onclick="finish(1)">✅ Gelöst!</button><button class="off" onclick="finish(0)">❌ Nicht geschafft</button>';
+else if(state=="end")c='<button onclick="menu()">Neues Spiel</button>';
+const head=state.startsWith("f")||state=="end"?"FINALE":`Runde ${rnd} von ${ROUNDS}`;
+b.innerHTML=`<div id="cat">${cat}<small>${head}</small></div><div id="sc">${bank.map((v,i)=>`<div class="s ${i==turn?"on":""}">${nm(i)}${extra[i]?" 🎟️".repeat(extra[i]):""}<b>${pot[i]}</b>Konto ${v}</div>`).join("")}</div>${board()}<div id="msg">${msg}</div><div>${c}</div>`;fresh=""}
+function lose(why,k){why.startsWith("BANKROTT")?wah():buzz();let next=null;if(!extra[turn])next=(turn+1)%n;say(k,300,next==null?null:()=>call(next,"zug"));if(extra[turn]){extra[turn]--;msg=why+" Extra-Dreh eingelöst, du bleibst dran!"}else{turn=(turn+1)%n;msg=why+` ${nm(turn)} ist dran.`}state="turn";view()}
+function wheel(){if(state!="turn")return;state="spin";
+const pt=(a,r)=>[200+r*Math.sin(a*Math.PI/180),200-r*Math.cos(a*Math.PI/180)].map(x=>x.toFixed(1)).join(" ");
+const seg=W.map((v,i)=>{const a=i*15,f=v=="BANKROTT"?"#111":v=="AUSSETZEN"?"#fff":v=="EXTRA"?"#00b36b":v==2000?"#ffd700":COL[i%6],txt=v=="BANKROTT"||v=="EXTRA"?"#fff":"#160b3d";
+return`<path d="M200 200L${pt(a,196)}A196 196 0 0 1 ${pt(a+15,196)}Z" fill="${f}" stroke="#fff" stroke-width="1.5"/><text transform="rotate(${a+7.5} 200 200)" x="200" y="20" fill="${txt}" font-size="${typeof v=="number"?19:13}" font-weight="900" text-anchor="middle" style="writing-mode:vertical-rl;text-anchor:start">${v}</text>`}).join("");
+const o=document.createElement("div");o.id="ov";o.innerHTML=`<div id="wh" onclick="spin()"><svg viewBox="0 0 400 400"><g id="rot" style="transform:rotate(${rot}deg)">${seg}<circle cx="200" cy="200" r="34" fill="#ffd447" stroke="#fff" stroke-width="5"/></g></svg><div id="ptr"></div></div><div id="res">${nm(turn)}<br><button id="go" onclick="spin()">DREHEN</button></div>`;b.appendChild(o)}
+function spin(){if(state!="spin")return;state="busy";document.getElementById("go").style.visibility="hidden";
+const i=Math.random()*W.length|0,target=(360-(i*15+7.5))%360;rot+=1800+((target-rot%360)+360)%360+(Math.random()*9-4.5);
+const g=document.getElementById("rot");whoosh();say("spin");g.getBoundingClientRect();g.style.transform=`rotate(${rot}deg)`;
+let at=0;for(let k=0;k<40&&at<3.8;k++){at+=.025+k*k*.00022;tone(900,.04,at,"square",.1)}
+later(()=>{const v=W[i];val=v;document.getElementById("res").textContent=v;if(v==2000){sparkle();fanfare();say("jackpot")}else if(v=="EXTRA"){sparkle();say("extra")}else if(typeof v=="number"){ding();later(()=>euro(v),250)}
+later(()=>{document.getElementById("ov").remove();if(v=="BANKROTT"){pot[turn]=0;lose("BANKROTT! Rundengeld weg.","bankrott")}else if(v=="AUSSETZEN")lose("AUSSETZEN!","aus");else if(v=="EXTRA"){extra[turn]++;state="turn";msg="Extra-Dreh gewonnen! Dreh nochmal.";view()}else{state="letter";msg=`${v} pro Buchstabe. Wähle einen Konsonanten!`;view()}},v==2000?2600:1600)},4100)}
+function buy(){if(state!="turn"||pot[turn]<COST)return;state="vowel";say("vowel");msg="Welchen Vokal kaufst du?";view()}
+function pick(c){if(state=="fpick")return fpick(c);if(state!="letter"&&state!="vowel")return;const vow=state=="vowel";if(vow)pot[turn]-=COST;got.add(c);const k=[...word].filter(x=>x==c).length;
+if(!k)return lose(`Kein ${c}!`,"miss");if(!vow)pot[turn]+=k*val;if(k>2)sparkle();say(k>2?"many":"hit",0,vow?null:()=>euro(k*val));fresh=c;state="busy";msg=vow?`${k} × ${c}!`:`${k} × ${c}! +${k*val} €`;view();for(let i=0;i<Math.min(k,6);i++)tone(1318,.45,i*.22);
+later(()=>{if(done())return win();state="turn";msg=`${nm(turn)}: Drehen, Vokal kaufen oder lösen?`;view()},vow?600+k*200:2800)}
+function solve(){if(state!="turn")return;state="solve";drum(1.6);say("solve");msg=`${nm(turn)}: Sag die Lösung laut!`;view()}
+function judge(ok){if(state!="check")return;if(ok)return win();lose("Leider falsch.","wrong")}
+function win(){const sum=Math.max(pot[turn],500);bank[turn]+=sum;state="won";msg=`🏆 ${nm(turn)} löst und sichert ${sum}!`;view();fanfare();applause();say("right",700,()=>euro(sum,()=>call(turn,"super")));fire()}
+function finale(){clear();turn=bank.indexOf(Math.max(...bank));pot=Array(n).fill(0);draw();"RSTLNE".split("").forEach(c=>got.add(c));picks={c:0,v:0};state="fpick";msg=`${nm(turn)}: R S T L N E sind offen. Wähle 3 Konsonanten.`;fanfare();drum(1.5);say("final",600,()=>call(turn,"fin"));view()}
+function fpick(c){got.add(c);tone(1318,.4);fresh=c;if(V.includes(c))picks.v++;else picks.c++;
+if(picks.v){state="fsolve";left=15;msg="Löse jetzt! ⏱ 15";view();tick()}else{msg=picks.c<3?`Noch ${3-picks.c} Konsonanten`:"Jetzt noch 1 Vokal";view()}}
+function tick(){later(()=>{if(state!="fsolve")return;left--;tone(left<6?1200:700,.08);tone(60,.15,0,"sine",.6);tone(55,.15,.25,"sine",.5);if(left==10)say("ten");const m=document.getElementById("msg");if(left<=0){wah();say("time");m.textContent="⏰ Zeit um! Rechtzeitig gelöst?";return}m.textContent="Löse jetzt! ⏱ "+left;tick()},1000)}
+function finish(ok){clear();"ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ".split("").forEach(c=>got.add(c));state="end";if(ok){bank[turn]+=5000;fanfare();applause();fire()}else wah();{const w=bank.indexOf(Math.max(...bank));known(w)?later(()=>call(w,"sieg"),1500):say("winner",1500)}const w=bank.indexOf(Math.max(...bank));msg=(ok?"+5000! ":"")+`Sieger: ${nm(w)} mit ${bank[w]} 🏆`;view()}
+function back(){if(state=="menu")return false;if(state=="names"){menu();return true}if(confirm("Spiel beenden?"))menu();return true}
+menu();
+</script></body></html>
