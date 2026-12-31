@@ -1,0 +1,79 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Silvester-Show</title><link rel="stylesheet" href="style.css">
+<style>
+body{font-size:20px}#a{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+input{font:800 26px system-ui;text-align:center;border-radius:16px;border:3px solid #ffd23c;padding:10px;width:min(340px,92vw);user-select:text;-webkit-user-select:text}
+.big{width:min(70vw,60vh);height:min(70vw,60vh);border-radius:50%;font-size:34px;touch-action:none}
+.two{display:flex;gap:4vw;width:100%}.two button{flex:1;height:34vh;border-radius:30px;font-size:40px;margin:0;touch-action:none}
+.full{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;touch-action:none;padding:20px}
+canvas{background:#fff;border-radius:14px;touch-action:none;width:min(94vw,70vh*1.33);aspect-ratio:4/3}
+#net{position:fixed;top:4px;left:0;right:0;font-size:14px;color:#ff8aa0;pointer-events:none;z-index:9}
+</style><div id="net"></div><div id="a"></div>
+<script src="net.js"></script><script>
+const $=i=>document.getElementById(i),A=$("a");
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const ID=store.get("sid")||Math.random().toString(36).slice(2,10);store.set("sid",ID);
+let code=(new URLSearchParams(location.search).get("c")||"").replace(/\D/g,""),name=store.get("sname")||"",net,S=null,seen=0,cur="",joined=false,word="",timers=[],L={};
+const later=(f,ms)=>timers.push(setTimeout(f,ms)),every=(f,ms)=>timers.push(setInterval(f,ms));
+function clear(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
+function form(msg){clear();A.innerHTML=`<h1>🎉 Silvester-Show</h1>${msg?`<p>${esc(msg)}</p>`:""}<input id="c" inputmode="numeric" maxlength="4" placeholder="Code vom Fernseher" value="${esc(code)}"><input id="n" maxlength="14" placeholder="Dein Name" value="${esc(name)}"><button onclick="join()">Mitmachen</button><a href="tv.html" style="color:#9d8fd6;font-size:15px;margin-top:20px">Ich bin der Spielleiter (Fernseher)</a>`}
+function join(){const c=$("c").value.trim(),n=$("n").value.trim();if(!/^\d{4}$/.test(c)||!n)return form("Bitte 4-stelligen Code und Namen eingeben.");
+  code=c;name=n;store.set("sname",n);beep(660,.1);if(net)net.close();S=null;cur="";joined=false;
+  const b=BROKERS[(+c[0]-1)]||BROKERS[0],T="sil26/"+c;
+  A.innerHTML=`<h1>Verbinde …</h1><button class="dim" onclick="leave()">Zurück</button>`;
+  net=mqtt(b,[T+"/all",T+"/p/"+ID],onMsg,up=>{$("net").textContent=up?"":"Verbindung wird aufgebaut …";if(up)hello()});
+  later(()=>{if(!S)A.innerHTML=`<h1>Kein Spiel gefunden</h1><p>Stimmt der Code? Ist der Fernseher noch an?</p><button onclick="leave()">Nochmal</button>`},12000);
+}
+function leave(){if(net)net.close();net=null;S=null;cur="";form()}
+const tx=o=>{o.id=ID;if(net)net.pub("sil26/"+code+"/h",o)};
+const hello=()=>tx({t:"join",n:name});
+setInterval(()=>{if(net&&S)hello();if(S&&Date.now()-seen>9000)$("net").textContent="Warte auf den Fernseher …"},3000);
+function onMsg(topic,m){
+  if(topic.endsWith("/p/"+ID)){if(m.word){word=String(m.word);const w=$("word");if(w)w.textContent=word}return}
+  if(m.t==="end"){if(S){leave();A.insertAdjacentHTML("afterbegin","<p>Die Show wurde neu gestartet. Bitte den neuen Code eingeben.</p>")}return}
+  if(m.t!=="s"||!Array.isArray(m.pl))return;S=m;seen=Date.now();$("net").textContent="";
+  const me=m.pl.find(p=>p[0]===ID);
+  if(!me){if(m.full){A.innerHTML="<h1>Das Spiel ist voll (20 Spieler).</h1>"}else hello();return}
+  const key=m.ph+"|"+m.rid;if(key!==cur){cur=key;clear();render(me)}else update(me);
+}
+const rankText=me=>{const s=[...S.pl].sort((a,b)=>b[2]-a[2]);return`Platz ${s.findIndex(p=>p[0]===ID)+1} von ${s.length} · ${me[2]} Punkte`};
+const wait=(h,p)=>A.innerHTML=`<h1>${h}</h1><p>${p||""}</p><p>📺 Schau auf den Fernseher</p>`;
+function update(me){const r=$("rk");if(r)r.textContent=rankText(me)}
+function render(me){
+  if(S.ph==="lobby")return wait("Du bist dabei, "+esc(me[1])+"!","Gleich geht es los.");
+  if(S.ph==="intro")return wait(esc(S.title),esc(S.rules));
+  if(S.ph==="check")return wait("Auswertung …");
+  if(S.ph==="result"||S.ph==="final"){A.innerHTML=`<h1>${S.ph==="final"?"🏆 Endstand":"Ergebnis"}</h1><p id="rk">${rankText(me)}</p><p>📺 Schau auf den Fernseher</p>`;beep(880,.2,"triangle");return}
+  const g=GAMES[S.g];if(g)g();
+}
+function countdown(then){let n=3;const f=()=>{A.innerHTML=`<h1 style="font-size:120px">${n}</h1>`;beep(440,.15)};f();every(()=>{n--;if(n>0)f();else{clear();beep(880,.3);then()}},1000)}
+function press(el,f){el.addEventListener("pointerdown",e=>{e.preventDefault();f()})}
+function tapper(build){const rid=S.rid;L={rid,c:0,sent:0};countdown(()=>{build();every(()=>{if(L.c!==L.sent){L.sent=L.c;tx({t:"in",rid,c:L.c})}},250);every(()=>{if(L.c)tx({t:"in",rid,c:L.c})},1500)})}
+const GAMES={
+ race(){tapper(()=>{const goal=S.d.goal;let last="";A.innerHTML=`<h1>Tippe abwechselnd!</h1><p id="pr">0 %</p><div class="two"><button id="l" class="blue">⬅️</button><button id="r">➡️</button></div>`;
+   for(const k of["l","r"])press($(k),()=>{if(last===k||L.c>=goal)return;last=k;L.c++;$("pr").textContent=Math.round(L.c/goal*100)+" %";if(L.c>=goal){tx({t:"in",rid:L.rid,c:L.c});wait("🏁 Im Ziel!")}})})},
+ turbo(){tapper(()=>{let left=10,on=true;A.innerHTML=`<h1 id="t">10</h1><button id="b" class="big">0</button>`;press($("b"),()=>{if(on){L.c++;$("b").textContent=L.c}});
+   every(()=>{left--;if($("t"))$("t").textContent=Math.max(0,left);if(left===0){on=false;tx({t:"in",rid:L.rid,c:L.c});wait(L.c+" mal getippt!")}},1000)})},
+ react(){const rid=S.rid,d=S.d.delays,res=[];let i=0;
+   const next=()=>{if(i>=d.length)return wait("Fertig!",res.map(x=>x>=1000?"zu früh":x+" ms").join(" · "));
+     let go=0,done=false;A.innerHTML=`<div class="full" id="f" style="background:#b3122e">Warte auf GRÜN …<br>(${i+1} von ${d.length})</div>`;
+     const t=setTimeout(()=>{go=performance.now();const f=$("f");f.style.background="#0fae4a";f.textContent="JETZT!"},d[i]);timers.push(t);
+     const miss=setTimeout(()=>finish(999),d[i]+2500);timers.push(miss);
+     function finish(ms){if(done)return;done=true;clearTimeout(t);clearTimeout(miss);res.push(ms);i++;tx({t:"in",rid,ms:res});const f=$("f");f.style.background="#2a0f5e";f.textContent=ms===1000?"Zu früh! 🙈":ms+" ms";beep(ms===1000?150:900,.15);later(next,1400)}
+     press($("f"),()=>finish(go?Math.min(999,Math.round(performance.now()-go)):1000))};
+   countdown(next)},
+ letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
+   const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
+   $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
+   let left=S.d.sec;$("tm").textContent=left+" Sekunden";every(()=>{left--;if($("tm"))$("tm").textContent=Math.max(0,left)+" Sekunden"},1000)},
+ draw(){const rid=S.rid;
+   if(S.d.drawer!==ID){A.innerHTML=`<h1>${esc(S.d.name)} malt</h1><p>Was ist das? Schau auf den Fernseher.</p><input id="w" maxlength="24" autocomplete="off" placeholder="Deine Lösung"><button id="ok">Raten</button><p id="h"></p>`;
+     const send=()=>{const v=$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});$("h").textContent="Geraten: "+v;$("w").value=""};$("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};return}
+   A.innerHTML=`<div>Male: <b id="word" style="color:#ffe14d;font-size:30px">${esc(word||"…")}</b></div><canvas id="cv" width="800" height="600"></canvas><button id="x" class="dim">Alles löschen</button>`;
+   const cv=$("cv"),g=cv.getContext("2d");g.lineWidth=7;g.lineCap="round";let p=null,batch=[];
+   const pos=e=>{const r=cv.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*800),Math.round((e.clientY-r.top)/r.height*600)]};
+   const line=(a,b)=>{g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();batch.push([...a,...b])};
+   cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);p=pos(e);line(p,[p[0]+1,p[1]])};cv.onpointermove=e=>{if(!p)return;const q=pos(e);if(Math.hypot(q[0]-p[0],q[1]-p[1])<5)return;line(p,q);p=q};cv.onpointerup=cv.onpointercancel=()=>p=null;
+   every(()=>{if(batch.length){tx({t:"in",rid,seg:batch});batch=[]}},200);$("x").onclick=()=>{g.clearRect(0,0,800,600);batch=[];tx({t:"in",rid,clr:1})}}
+};
+form();if(code&&name)join();
+</script></html>
