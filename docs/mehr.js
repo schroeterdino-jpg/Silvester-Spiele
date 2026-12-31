@@ -194,3 +194,69 @@ H.zeig={opts:[["Los, für Kinder",0],["Los, für Erwachsene",1]],
     B.innerHTML=(this.n<this.total?`<button onclick="H.zeig.turn()">Weiter ▶</button><button class="dim" onclick="H.zeig.finish()">🏁 Jetzt werten</button>`:`<button onclick="H.zeig.finish()">Punkte ▶</button>`)+stopBtn},
   finish(){ph="play";const [a,b]=this.hits,l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((x,y)=>y[1]-x[1]);
     result(a===b?"🎭 Unentschieden!":`🎭 ${TN[a>b?0:1]} gewinnt!`,l,null)}};
+
+// Silvester-Quiz-Battle: die erste Antwort nach dem | ist richtig
+TITLES.quiz=["🎆 Silvester-Quiz-Battle","Lies die Frage am Fernseher und tippe am Handy A, B, C oder D. Richtig und schnell bringt die meisten Punkte."];
+const QZ=[`Welche Farbe hat eine reife Banane?|Gelb|Blau|Lila|Schwarz
+Wie viele Beine hat eine Spinne?|8|6|4|10
+Welches Tier macht „Muh“?|Kuh|Schaf|Ente|Pferd
+Am wievielten Dezember ist Silvester?|31.|24.|1.|30.
+Welcher Tag kommt nach Silvester?|Neujahr|Nikolaus|Ostern|Heiligabend
+Was steigt an Silvester bunt in den Himmel?|Raketen|Drachen|Flugzeuge|Ballons aus Eisen
+Welches Tier gilt als Glücksbringer?|Schwein|Krokodil|Hai|Skorpion
+Wie viele Blätter hat ein Glücksklee?|4|3|5|2
+Welches ist das größte Tier der Erde?|Blauwal|Elefant|Giraffe|Nashorn
+Wie viele Monate hat ein Jahr?|12|10|11|13
+Was gibt eine Biene den Menschen?|Honig|Milch|Wolle|Eier
+Welches Tier hat einen Rüssel?|Elefant|Löwe|Zebra|Affe
+Wie viele Farben zeigt eine normale Verkehrsampel?|3|2|4|5
+Wo leben Pinguine in freier Natur vor allem?|Auf der Südhalbkugel|Am Nordpol|In der Wüste|Im Regenwald
+Was wird aus einer Raupe?|Ein Schmetterling|Ein Käfer|Eine Schnecke|Ein Vogel
+Wie viele Ecken hat ein Dreieck?|3|4|5|6
+Wer bringt an Weihnachten die Geschenke mit dem Rentierschlitten?|Der Weihnachtsmann|Der Osterhase|Die Zahnfee|Der Sandmann
+Aus was besteht ein Schneemann?|Schnee|Sand|Holz|Watte`,
+`Nach wem ist der Tag Silvester benannt?|Nach einem Papst|Nach einem Kaiser|Nach einem Feuerwerker|Nach einem Stern
+In welchem Land ist „Dinner for One“ ein fester Silvesterklassiker im Fernsehen?|Deutschland|Spanien|Japan|Brasilien
+Was isst man in Spanien um Mitternacht zum Glockenschlag?|12 Weintrauben|12 Oliven|7 Mandeln|3 Orangen
+Welches Metall wurde früher beim Bleigießen geschmolzen?|Blei|Gold|Kupfer|Eisen
+Wie heißt die Butlerrolle in „Dinner for One“?|James|Alfred|Jeeves|Charles
+Wer erfand nach der Überlieferung das Schießpulver?|Die Chinesen|Die Römer|Die Wikinger|Die Ägypter
+In welcher Stadt fällt um Mitternacht der berühmte Ball am Times Square?|New York|London|Sydney|Chicago
+Welche Stadt begrüßt das neue Jahr früher als Berlin?|Sydney|New York|Lissabon|London
+Wie viele Sekunden hat eine Stunde?|3600|600|1200|36000
+Was ist die Hauptstadt von Australien?|Canberra|Sydney|Melbourne|Perth
+Welches ist der längste Fluss, der durch Deutschland fließt?|Donau|Elbe|Weser|Main
+Wie viele Bundesländer hat Deutschland?|16|14|15|18
+In welchem Jahr fiel die Berliner Mauer?|1989|1987|1990|1991
+Welcher Planet ist der Sonne am nächsten?|Merkur|Venus|Mars|Erde
+Welches chemische Zeichen hat Gold?|Au|Ag|Go|Gd
+Wie viele Spieler einer Fußballmannschaft stehen am Anfang auf dem Platz?|11|10|12|9
+Wer malte die Mona Lisa?|Leonardo da Vinci|Michelangelo|Raffael|Picasso
+Welcher ist der höchste Berg Deutschlands?|Zugspitze|Watzmann|Brocken|Feldberg
+Wie viele Tasten hat ein normales Klavier?|88|76|92|64
+Welches Land hat die Form eines Stiefels?|Italien|Griechenland|Portugal|Norwegen
+Was feiert man in Schottland an Silvester?|Hogmanay|Halloween|Holi|Diwali
+Wie viele Herzen hat ein Krake?|3|1|2|8
+Wie heißt das Silvestergebäck mit Marmeladenfüllung in Hamburg?|Berliner|Krapfen nach Wiener Art|Windbeutel|Franzbrötchen
+Aus welchem Land kommt echter Champagner?|Frankreich|Italien|Deutschland|Spanien
+Wie viele Knochen hat ein erwachsener Mensch ungefähr?|206|106|306|506
+Welches Tier steht im chinesischen Kalender 2026?|Pferd|Drache|Schlange|Ratte
+Welche Farbe entsteht aus Blau und Gelb?|Grün|Lila|Orange|Braun
+Wie heißt der Fluss in Hamburg?|Elbe|Rhein|Oder|Isar`].map(s=>s.split("\n").map(l=>l.split("|")));
+let qzUsed=[];const ABC="ABCD",QC=["#e8232a","#1677ff","#e6a800","#14a83c"];
+H.quiz={opts:[["Los, für Kinder",0],["Los, für Erwachsene",1]],
+  start(lvl){this.lvl=lvl;this.n=0;this.gain={};this.ask()},
+  ask(){clear();const all=QZ[this.lvl];let f=all.filter(x=>!qzUsed.includes(x[0]));if(!f.length){qzUsed=qzUsed.filter(t=>!all.some(x=>x[0]===t));f=all}
+    const [q,...a]=f[Math.floor(Math.random()*f.length)];qzUsed.push(q);const o=a.map((t,i)=>({t,ok:i===0})).sort(()=>Math.random()-.5);
+    R={q,o,ans:{},order:[],open:true};play({stage:"pick",q,a:o.map(x=>x.t),n:this.n});let left=20;this.draw(false);
+    B.innerHTML=`<button onclick="H.quiz.solve()">Auflösen</button>`+stopBtn;beep(660,.2,"triangle",.12);
+    every(()=>{left--;if($("t"))$("t").textContent=Math.max(0,left);if(left<=5&&left>0)beep(600,.06);if(left<=0)this.solve()},1000)},
+  draw(done,info){A.innerHTML=`<p>Frage ${this.n+(done?0:1)} von 10${done?"":' · <span id="t">20</span> s'}</p><h1 style="font-size:6.5vmin;max-width:94%">${esc(R.q)}</h1><div style="display:grid;grid-template-columns:1fr 1fr;gap:2vmin;width:92%">${R.o.map((x,i)=>`<div style="background:${QC[i]};border-radius:2.5vmin;padding:2.5vmin;font-weight:900;font-size:5.5vmin;${done&&!x.ok?"opacity:.25":""}${done&&x.ok?"box-shadow:0 0 4vmin #fff":""}">${ABC[i]}: ${esc(x.t)}${done&&x.ok?" ✔":""}</div>`).join("")}</div><p id="st">${info||"&nbsp;"}</p>`},
+  input(p,m){if(!R.open||R.ans[p.id]!=null||!R.o[m.v])return;R.ans[p.id]=m.v;R.order.push(p);beep(880,.05);if($("st"))$("st").textContent=R.order.length+" haben getippt";
+    if(active().every(q=>R.ans[q.id]!=null))later(()=>this.solve(),500)},
+  solve(){if(!R.open)return;R.open=false;clear();const right=R.order.filter(p=>R.o[R.ans[p.id]].ok);
+    right.forEach((p,i)=>this.gain[p.id]=(this.gain[p.id]||0)+100+Math.max(0,50-i*10));play({stage:"wait",right:right.map(p=>p.id),sol:R.o.find(x=>x.ok).t});this.n++;
+    this.draw(true,right.length?"Richtig: "+right.map(p=>`<b style="color:${p.col}">${esc(p.n)}</b>`).join(", "):"Keiner hatte es!");beep(1046,.3,"triangle",.15);
+    B.innerHTML=(this.n<10?`<button onclick="H.quiz.ask()">Weiter ▶</button><button class="dim" onclick="H.quiz.finish()">🏁 Jetzt werten</button>`:`<button onclick="H.quiz.finish()">Punkte ▶</button>`)+stopBtn},
+  finish(){ph="play";const l=Object.keys(this.gain).map(id=>[byId(id),this.gain[id]]).filter(x=>x[0]).sort((a,b)=>b[1]-a[1]);
+    result(l.length?`🎆 ${esc(l[0][0].n)} gewinnt das Quiz!`:"Keine Punkte",l,null)}};
