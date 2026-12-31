@@ -17,7 +17,7 @@ function start(c,keep){
   lobby();
 }
 function state(){return{t:"s",ph,g:game,rid,d:data,title:(TITLES[game]||[""])[0],rules:(TITLES[game]||["",""])[1],full:P.length>=20,boss:byId(boss)&&online(byId(boss))?boss:"",btns:remote().map(label),pl:P.map(p=>[p.id,p.n,p.score,p.team])}}
-function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word});if(game==="karte"&&ph==="play")H.karte.hands()}
+function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word});if(game==="karte"&&ph==="play")H.karte.hands();if(game==="stufe"&&ph==="play")H.stufe.hands()}
 setInterval(()=>{publish();if(ph==="lobby")lobby()},3000);
 function onMsg(topic,m){
   const id=String(m.id||"").slice(0,12);if(!/^[a-z0-9]+$/.test(id))return;let p=byId(id);

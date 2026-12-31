@@ -33,7 +33,7 @@ const tx=o=>{o.id=ID;if(net)net.pub("sil26/"+code+"/h",o)};
 const hello=()=>tx({t:"join",n:name});
 setInterval(()=>{if(net&&S)hello();if(S&&Date.now()-seen>9000)$("net").textContent="Warte auf den Fernseher …"},3000);
 function onMsg(topic,m){
-  if(topic.endsWith("/p/"+ID)){if(Array.isArray(m.hand)){const k=JSON.stringify(m.hand);if(k!==HAND.k){HAND={k,c:m.hand};paintHand()}return}if(m.word){word=String(m.word);const w=$("word");if(w)w.textContent=word}return}
+  if(topic.endsWith("/p/"+ID)){if(Array.isArray(m.hand)){const k=JSON.stringify([m.hand,m.can,m.fit]);if(k!==HAND.k){HAND={k,c:m.hand,can:m.can,fit:m.fit||[]};paintHand()}return}if(m.word){word=String(m.word);const w=$("word");if(w)w.textContent=word}return}
   if(m.t==="end"){if(S){leave();A.insertAdjacentHTML("afterbegin","<p>Die Show wurde neu gestartet. Bitte den neuen Code eingeben.</p>")}return}
   if(m.t!=="s"||!Array.isArray(m.pl))return;S=m;seen=Date.now();$("net").textContent="";
   const me=m.pl.find(p=>p[0]===ID);
@@ -68,12 +68,23 @@ function karte(c,h){const[f,v]=c,w=f===4,col=w?"#241a4a":KF[f][1],sym=w?"✦":KF
   <div style="width:${h*.5}px;height:${h*.5}px;border-radius:${h*.12}px;background:${w?"#241a4a":"#ffffff26"};display:flex;align-items:center;justify-content:center;font-size:${h*(String(txt).length>1?.27:.34)}px;text-shadow:0 2px 4px #0008">${txt}</div>
   <span style="position:absolute;top:${h*.03}px;left:${h*.06}px;font-size:${h*.13}px">${sym}</span><span style="position:absolute;bottom:${h*.03}px;right:${h*.06}px;font-size:${h*.13}px">${sym}</span></div>`}
 const passt=(c,top,farbe)=>c[0]===4||c[0]===farbe||c[1]===top[1];
-function paintHand(){const box=$("hand");if(!box||!S||S.g!=="karte")return;const d=S.d,mine=d.who===ID&&d.stage==="turn";
+function paintHand(){paintStufe();const box=$("hand");if(!box||!S||S.g!=="karte")return;const d=S.d,mine=d.who===ID&&d.stage==="turn";
   box.innerHTML=HAND.c.map((c,i)=>{const ok=mine&&passt(c,d.top,d.farbe)&&(!d.drawn||i===HAND.c.length-1);return`<div data-i="${i}" data-ok="${ok?1:""}" style="${mine&&!ok?"opacity:.35":""}${ok?";transform:translateY(-6px)":""}">${karte(c,104)}</div>`}).join("");
   const rb=$("ruf");if(rb)rb.style.display=mine&&HAND.c.length===2?"":"none";
   box.querySelectorAll("[data-ok='1']").forEach(e=>e.onclick=()=>{const i=+e.dataset.i,go=farbe=>{tx({t:"in",rid:RID,a:"play",seq:d.seq,i,farbe,ruf});ruf=false;box.style.pointerEvents="none"};
     if(HAND.c[i][0]!==4)return go();const w=$("wahl");w.innerHTML="<p style='width:100%'>Welche Farbe?</p>"+KF.map((f,n)=>`<button data-f="${n}" style="margin:3px;background:${f[1]};color:#fff">${f[2]} ${f[0]}</button>`).join("");w.querySelectorAll("button").forEach(b=>b.onclick=()=>go(+b.dataset.f));w.scrollIntoView()})}
-let RID=0;
+const SC=["#e5233b","#1469e0","#d99a00","#12994a","#ff7a00","#8e3cd9"];
+function skarte(c,h){const[f,v]=c,col=f<6?SC[f]:f===6?"conic-gradient(#e5233b,#d99a00,#12994a,#1469e0,#8e3cd9,#e5233b)":"#222",t=f===6?"★":f===7?"⛔":v;
+  return`<div style="width:${h*.66}px;height:${h}px;border-radius:${h*.13}px;background:${col};border:${Math.max(1,h*.035)}px solid #fff;color:#fff;font-weight:900;font-size:${h*.4}px;display:flex;align-items:center;justify-content:center;text-shadow:0 1px 3px #000a;flex:none">${t}</div>`}
+let RID=0,SEL=-1;
+function paintStufe(){const box=$("shand");if(!box||!S||S.g!=="stufe")return;const d=S.d,mine=d.who===ID,play=mine&&d.stage==="play",fit=HAND.fit||[];
+  if(SEL>=HAND.c.length)SEL=-1;
+  box.innerHTML=HAND.c.map((c,i)=>`<div data-i="${i}" style="border-radius:14px;${i===SEL?"transform:translateY(-10px);box-shadow:0 0 14px 4px #ffd23c":fit.includes(i)?"box-shadow:0 0 10px 3px #4dff91":""}">${skarte(c,78)}</div>`).join("");
+  if(play)box.querySelectorAll("[data-i]").forEach(e=>e.onclick=()=>{SEL=+e.dataset.i;paintStufe()});
+  const a=$("akt");if(!a)return;let h="";if(play){if(HAND.can)h+=`<button data-a="lay" style="width:92%">✨ Stufe ${d.lv} ablegen</button>`;
+    const c=HAND.c[SEL];if(c){if(c[0]===7)h+=d.ziele.map(z=>`<button class="blue" data-a="skip" data-z="${z[0]}">⛔ ${esc(z[1])} aussetzen</button>`).join("");if(fit.includes(SEL))h+=`<button data-a="add">➕ Anlegen</button>`;h+=`<button class="dim" data-a="drop">Abwerfen (beendet den Zug)</button>`}else h+='<p style="font-size:14px;width:100%">Zum Abwerfen oder Anlegen erst eine Karte antippen.</p>'}
+  a.innerHTML=h;a.querySelectorAll("button").forEach(b=>b.onclick=()=>{a.querySelectorAll("button").forEach(x=>x.disabled=true);tx({t:"in",rid:RID,seq:d.seq,a:b.dataset.a,i:SEL,z:+b.dataset.z||0});if(b.dataset.a!=="lay")SEL=-1})}
+
 const GAMES={
  race(){tapper(()=>{const goal=S.d.goal;let last="";A.innerHTML=`<h1>Tippe abwechselnd!</h1><p id="pr">0 %</p><div class="two"><button id="l" class="blue">⬅️</button><button id="r">➡️</button></div>`;
    for(const k of["l","r"])press($(k),()=>{if(last===k||L.c>=goal)return;last=k;L.c++;$("pr").textContent=Math.round(L.c/goal*100)+" %";if(L.c>=goal){tx({t:"in",rid:L.rid,c:L.c});wait("🏁 Im Ziel!")}})})},
@@ -166,6 +177,11 @@ const GAMES={
     <div id="hand" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;overflow:auto;max-height:50vh;width:100%;padding:8px 0"></div>
     <div><button id="ruf" class="blue" style="display:none">📣 Letzte Karte!</button>${mine?`<button id="zi">${d.drawn?"Weiter ▶":"Karte ziehen"}</button>`:""}</div>`;
    $("ruf").onclick=()=>{ruf=true;$("ruf").textContent="📣 Gerufen ✔"};if($("zi"))$("zi").onclick=()=>{$("zi").disabled=true;tx({t:"in",rid,a:d.drawn?"pass":"draw",seq:d.seq})};paintHand()},
+ stufe(){const rid=S.rid,d=S.d,mine=d.who===ID;RID=rid;SEL=-1;if(mine&&d.stage==="draw"){beep(880,.2);if(navigator.vibrate)navigator.vibrate(250)}
+   A.innerHTML=`<b style="font-size:21px">${mine?"Du bist dran!":d.name?esc(d.name)+" ist dran":"Pause"}</b><p style="font-size:14px">${esc(d.msg||"")}${mine?`<br>Deine Stufe ${d.lv|0}: <b style="color:#ffe14d">${esc(d.aufgabe||"")}</b>${d.laidAlready?" ✔":""}`:""}</p>
+    <div id="zieh" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px"></div><div id="shand" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:12px 4px;width:100%"></div><div id="akt" style="display:flex;flex-wrap:wrap;justify-content:center"></div>`;
+   if(mine&&d.stage==="draw"){const z=$("zieh");z.innerHTML=`<button data-f="" style="width:100%">🂠 Vom Stapel ziehen</button>`+d.piles.map(p=>`<button class="dim" data-f="${p[0]|0}" style="display:flex;align-items:center;gap:6px;font-size:14px;border-radius:14px;padding:6px 10px">${skarte(p[2],44)} von ${esc(p[1])}</button>`).join("");
+     z.querySelectorAll("button").forEach(b=>b.onclick=()=>{z.innerHTML="";tx({t:"in",rid,seq:d.seq,a:"draw",from:b.dataset.f===""?null:+b.dataset.f})})}paintHand()},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
