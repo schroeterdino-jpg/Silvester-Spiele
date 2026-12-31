@@ -33,7 +33,7 @@ const tx=o=>{o.id=ID;if(net)net.pub("sil26/"+code+"/h",o)};
 const hello=()=>tx({t:"join",n:name});
 setInterval(()=>{if(net&&S)hello();if(S&&Date.now()-seen>9000)$("net").textContent="Warte auf den Fernseher …"},3000);
 function onMsg(topic,m){
-  if(topic.endsWith("/p/"+ID)){if(m.word){word=String(m.word);const w=$("word");if(w)w.textContent=word}return}
+  if(topic.endsWith("/p/"+ID)){if(Array.isArray(m.hand)){const k=JSON.stringify(m.hand);if(k!==HAND.k){HAND={k,c:m.hand};paintHand()}return}if(m.word){word=String(m.word);const w=$("word");if(w)w.textContent=word}return}
   if(m.t==="end"){if(S){leave();A.insertAdjacentHTML("afterbegin","<p>Die Show wurde neu gestartet. Bitte den neuen Code eingeben.</p>")}return}
   if(m.t!=="s"||!Array.isArray(m.pl))return;S=m;seen=Date.now();$("net").textContent="";
   const me=m.pl.find(p=>p[0]===ID);
@@ -61,6 +61,19 @@ function pad(rid){
    cv.onpointerdown=e=>{e.preventDefault();cv.setPointerCapture(e.pointerId);p=pos(e);line(p,[p[0]+1,p[1]])};cv.onpointermove=e=>{if(!p)return;const q=pos(e);if(Math.hypot(q[0]-p[0],q[1]-p[1])<5)return;line(p,q);p=q};cv.onpointerup=cv.onpointercancel=()=>p=null;
    every(()=>{if(batch.length){tx({t:"in",rid,seg:batch});batch=[]}},200);$("x").onclick=()=>{g.clearRect(0,0,800,600);batch=[];tx({t:"in",rid,clr:1})}
 }
+let HAND={k:"",c:[]},ruf=false;
+const KF=[["Rot","#e5233b","▲"],["Blau","#1469e0","●"],["Gelb","#e9a800","■"],["Grün","#12994a","★"]];
+function karte(c,h){const[f,v]=c,w=f===4,col=w?"#241a4a":KF[f][1],sym=w?"✦":KF[f][2],txt={skip:"⛔",rev:"⇄",wild:"🌈"}[v]||v;
+  return`<div style="position:relative;width:${h*.68}px;height:${h}px;border-radius:${h*.1}px;background:${w?"conic-gradient(#e5233b,#e9a800,#12994a,#1469e0,#e5233b)":col};border:${h*.035}px solid #fff;box-shadow:0 ${h*.03}px ${h*.1}px #0009;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none">
+  <div style="width:${h*.5}px;height:${h*.5}px;border-radius:${h*.12}px;background:${w?"#241a4a":"#ffffff26"};display:flex;align-items:center;justify-content:center;font-size:${h*(String(txt).length>1?.27:.34)}px;text-shadow:0 2px 4px #0008">${txt}</div>
+  <span style="position:absolute;top:${h*.03}px;left:${h*.06}px;font-size:${h*.13}px">${sym}</span><span style="position:absolute;bottom:${h*.03}px;right:${h*.06}px;font-size:${h*.13}px">${sym}</span></div>`}
+const passt=(c,top,farbe)=>c[0]===4||c[0]===farbe||c[1]===top[1];
+function paintHand(){const box=$("hand");if(!box||!S||S.g!=="karte")return;const d=S.d,mine=d.who===ID&&d.stage==="turn";
+  box.innerHTML=HAND.c.map((c,i)=>{const ok=mine&&passt(c,d.top,d.farbe)&&(!d.drawn||i===HAND.c.length-1);return`<div data-i="${i}" data-ok="${ok?1:""}" style="${mine&&!ok?"opacity:.35":""}${ok?";transform:translateY(-6px)":""}">${karte(c,104)}</div>`}).join("");
+  const rb=$("ruf");if(rb)rb.style.display=mine&&HAND.c.length===2?"":"none";
+  box.querySelectorAll("[data-ok='1']").forEach(e=>e.onclick=()=>{const i=+e.dataset.i,go=farbe=>{tx({t:"in",rid:RID,a:"play",seq:d.seq,i,farbe,ruf});ruf=false;box.style.pointerEvents="none"};
+    if(HAND.c[i][0]!==4)return go();const w=$("wahl");w.innerHTML="<p style='width:100%'>Welche Farbe?</p>"+KF.map((f,n)=>`<button data-f="${n}" style="margin:3px;background:${f[1]};color:#fff">${f[2]} ${f[0]}</button>`).join("");w.querySelectorAll("button").forEach(b=>b.onclick=()=>go(+b.dataset.f));w.scrollIntoView()})}
+let RID=0;
 const GAMES={
  race(){tapper(()=>{const goal=S.d.goal;let last="";A.innerHTML=`<h1>Tippe abwechselnd!</h1><p id="pr">0 %</p><div class="two"><button id="l" class="blue">⬅️</button><button id="r">➡️</button></div>`;
    for(const k of["l","r"])press($(k),()=>{if(last===k||L.c>=goal)return;last=k;L.c++;$("pr").textContent=Math.round(L.c/goal*100)+" %";if(L.c>=goal){tx({t:"in",rid:L.rid,c:L.c});wait("🏁 Im Ziel!")}})})},
@@ -146,6 +159,13 @@ const GAMES={
    if($("r"))$("r").onclick=()=>{$("r").disabled=true;tx({t:"in",rid,a:"roll",held})};
    let sure=null;A.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{if(sure!==b){if(sure){sure.style.outline="";sure.innerHTML=sure.dataset.t}sure=b;b.dataset.t=b.innerHTML;b.style.outline="4px solid #ffd23c";b.innerHTML="Nochmal tippen ✔";return}tx({t:"in",rid,a:"write",i:+b.dataset.c});wait("Eingetragen!")});
    if(d.opts.length&&d.stage==="roll")A.insertAdjacentHTML("beforeend",'<p style="font-size:13px">Feld zweimal antippen zum Eintragen. ✖ heißt: Feld mit 0 Punkten streichen.</p>')},
+ karte(){const rid=S.rid,d=S.d,mine=d.who===ID;RID=rid;ruf=false;if(mine){beep(880,.2);if(navigator.vibrate)navigator.vibrate(250)}
+   const f=KF[d.farbe]||KF[0];
+   A.innerHTML=`<div style="display:flex;gap:12px;align-items:center;justify-content:center">${karte(d.top,86)}<div style="text-align:left"><b style="font-size:22px">${mine?"Du bist dran!":esc(d.name)+" ist dran"}</b><br><span style="color:${f[1]};font-weight:900">${f[2]} ${f[0]}</span></div></div>
+    <p style="font-size:15px;min-height:18px">${esc(d.msg||"")}</p><div id="wahl" style="display:flex;flex-wrap:wrap;justify-content:center"></div>
+    <div id="hand" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;overflow:auto;max-height:50vh;width:100%;padding:8px 0"></div>
+    <div><button id="ruf" class="blue" style="display:none">📣 Letzte Karte!</button>${mine?`<button id="zi">${d.drawn?"Weiter ▶":"Karte ziehen"}</button>`:""}</div>`;
+   $("ruf").onclick=()=>{ruf=true;$("ruf").textContent="📣 Gerufen ✔"};if($("zi"))$("zi").onclick=()=>{$("zi").disabled=true;tx({t:"in",rid,a:d.drawn?"pass":"draw",seq:d.seq})};paintHand()},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
