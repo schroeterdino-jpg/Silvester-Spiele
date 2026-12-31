@@ -29,6 +29,8 @@ h2{margin:1vh;font:900 7vh system-ui;text-shadow:0 .5vh 1vh #000}p{font:700 4.6v
 #ov{position:fixed;inset:0;background:#05082ae8;z-index:6;display:flex;flex-direction:column;align-items:center;padding-top:3vh}
 #ov p{margin:0 4vw 2vh}#ov input{width:72vw;font:900 8vh system-ui;text-align:center;border:.8vh solid #ffd447;border-radius:3vh;padding:1vh;background:#fff;color:#0b1550;user-select:text}
 .fw{position:fixed;font-size:12vh;pointer-events:none;z-index:9;animation:fw 1.3s infinite}@keyframes fw{from{transform:scale(.2)}to{transform:scale(1.8);opacity:0}}
+#q small{display:block;font:900 3.8vh system-ui;color:#ffd447;letter-spacing:.3vw;text-transform:uppercase}
+#bn{position:fixed;top:1vh;left:50%;transform:translateX(-50%);z-index:7;white-space:nowrap;background:linear-gradient(#fff0a0,#ffc21a 50%,#d98200);color:#2a1500;border:.7vh solid #fff;border-radius:5vh;padding:2vh 4vw;font:900 7.5vh system-ui;box-shadow:0 0 6vh #ffb300;animation:pop .35s}
 </style></head><body><div id="beams"></div><div id="app"></div><script>
 const TN=["Team Gold","Team Blau"];
 const RAW=`Was macht man an Silvester?|Feuerwerk=boellern,boeller,raketen,knallen:38;Anstoßen=sekt trinken,sekt,prosten:22;Essen=raclette,fondue,kochen:16;Feiern=party,tanzen:12;Bleigießen=wachsgiessen,giessen:7;Spiele spielen=spielen,spiele:5
@@ -54,7 +56,7 @@ Was schenkt man, wenn man keine Idee hat?|Gutschein:42;Geld:27;Blumen:12;Praline
 Was hört man an Silvester um Mitternacht?|Böller=knallen,knall,boeller:34;Raketen=feuerwerk:27;Frohes neues Jahr=frohes neues,prost neujahr,neujahr:21;Countdown=zaehlen,zehn:10;Gläser=anstossen,klirren:5;Glocken:3
 Nenne etwas, das Glück bringt.|Kleeblatt=klee:34;Glücksschwein=schwein:25;Schornsteinfeger:17;Hufeisen:13;Marienkäfer=kaefer:8;Glückspfennig=cent,pfennig,muenze:3`;
 const Q=RAW.split("\n").map(l=>{const[q,a]=l.split("|");return{q,a:a.split(";").map(x=>{const[w,p]=x.split(":"),[name,syn]=w.split("=");return{name,p:+p,keys:[name,...(syn?syn.split(","):[])]}})}});
-const CN={dstart:2,dround:1,dzwei:1,ddrei:1,dface:2,dbuzz:1,dsteal:2,dwin:1,right:2,hit:5,miss:3,final:0};
+const CN={dstart:2,dround:1,dzwei:1,ddrei:1,dbuzz:1,dsteal:2,dwin:1,right:2,hit:5,miss:3,final:0};
 const app=document.getElementById("app"),$=i=>document.getElementById(i),rnd=n=>Math.random()*n|0;
 let state="menu",rounds=4,com=true,score,round,q,open,pot,strikes,team,order,timers=[],voice,ac,lock=0;
 const later=(f,ms)=>timers.push(setTimeout(f,ms));
@@ -64,7 +66,9 @@ const ding=()=>{tone(1046,.5);tone(1568,.6,.08);tone(2093,.7,.16,"sine",.15)},bu
 flipS=()=>noise(.25,900,0,.5),applause=()=>{for(let i=0;i<90;i++)noise(.06,1200+Math.random()*2000,Math.random()*2.6,.35*(1-i/130))},
 jingle=()=>{[392,523,659,784,659,784,1046].forEach((f,i)=>{tone(f,.3,i*.13,"square",.12);tone(f/2,.3,i*.13,"triangle",.2)})};
 function say(k,d=0){if(!com)return;later(()=>{if(voice)voice.pause();voice=new Audio(`v/${k}${rnd(CN[k])}.mp3`);voice.play().catch(()=>{})},d)}
-function clear(){timers.forEach(clearTimeout);timers=[];if(voice)voice.pause();document.querySelectorAll(".fw,#ov,#bigx").forEach(e=>e.remove())}
+function play(f){if(!com)return;if(voice)voice.pause();voice=new Audio(`v/${f}.mp3`);voice.play().catch(()=>{})}
+function banner(k){const o=$("bn");if(o)o.remove();const a=q.a[k];document.body.insertAdjacentHTML("beforeend",`<div id="bn"><b>${a.p}</b> von 100 sagten: <b>${a.name}</b></div>`);const e=$("bn");later(()=>e.remove(),2800);play(`a${order[round-1]}_${k}`)}
+function clear(){timers.forEach(clearTimeout);timers=[];if(voice)voice.pause();document.querySelectorAll(".fw,#ov,#bigx,#bn").forEach(e=>e.remove())}
 const btn=(t,f,c="")=>`<button class="${c}" onclick="${f}">${t}</button>`;
 function bulbs(){document.querySelectorAll(".frame").forEach(f=>{const w=f.offsetWidth,h=f.offsetHeight,m=innerHeight*.013,pts=[],nx=Math.round(w/(innerHeight*.06)),ny=Math.max(2,Math.round(h/(innerHeight*.07)));
 for(let i=0;i<nx;i++){pts.push([m+i*(w-2*m)/nx,m]);pts.push([w-m-i*(w-2*m)/nx,h-m])}for(let i=0;i<ny;i++){pts.push([w-m,m+i*(h-2*m)/ny]);pts.push([m,h-m-i*(h-2*m)/ny])}
@@ -76,8 +80,8 @@ let G_used=[];
 const mult=()=>round==rounds?3:round==rounds-1?2:1;
 function intro(){state="intro";round++;const m=mult();app.innerHTML=`<h1>Runde ${round}</h1><h2>${m>1?(m==2?"Doppelte":"Dreifache")+" Punkte!":"Gleich geht's los"}</h2><p>Aus jedem Team kommt einer nach vorn.</p>${btn("Frage zeigen","question()")}`;if(round>1){jingle();say(m==3?"ddrei":m==2?"dzwei":"dround",500)}}
 function question(){if(state!="intro")return;const i=order[round-1];q=Q[i];G_used.push(i);try{localStorage.setItem("duellUsed",JSON.stringify(G_used))}catch(e){}
-open=q.a.map(()=>false);pot=0;strikes=0;team=null;state="face";view();say("dface",300)}
-function view(){app.innerHTML=`<div id="q">${q.q}</div><div id="row"><div class="team t0 ${team==0?"on":""}">${TN[0]}<b id="s0">${score[0]}</b></div><div class="frame"><div id="board">${[...Array(6).keys()].map(i=>{const a=q.a[i];return`<div class="tile ${open[i]?"open":""}" id="a${i}"><div class="in"><div class="face front">${a?`<i>${i+1}</i>`:""}</div><div class="face back">${a?`<span>${a.name}</span><b>${a.p}</b>`:""}</div></div></div>`}).join("")}</div></div><div class="team t1 ${team==1?"on":""}">${TN[1]}<b id="s1">${score[1]}</b></div></div><div id="info"></div><div id="btns"></div>`;bulbs();panel()}
+open=q.a.map(()=>false);pot=0;strikes=0;team=null;state="face";view();later(()=>play("q"+i),300)}
+function view(){app.innerHTML=`<div id="q"><div><small>100 Leute gefragt</small>${q.q}</div></div><div id="row"><div class="team t0 ${team==0?"on":""}">${TN[0]}<b id="s0">${score[0]}</b></div><div class="frame"><div id="board">${[...Array(6).keys()].map(i=>{const a=q.a[i];return`<div class="tile ${open[i]?"open":""}" id="a${i}"><div class="in"><div class="face front">${a?`<i>${i+1}</i>`:""}</div><div class="face back">${a?`<span>${a.name}</span><b>${a.p}</b>`:""}</div></div></div>`}).join("")}</div></div><div class="team t1 ${team==1?"on":""}">${TN[1]}<b id="s1">${score[1]}</b></div></div><div id="info"></div><div id="btns"></div>`;bulbs();panel()}
 function panel(){const i=$("info"),c=$("btns");if(!i)return;[0,1].forEach(t=>document.querySelector(".t"+t).classList.toggle("on",team==t));
 const m=mult()>1?` ×${mult()}`:"";
 const msg={face:"Wer weiß es zuerst? Tippt auf euer Team!",play:`${TN[team]} rät`,steal:`${TN[team]} darf klauen: EIN Versuch!`,done:""}[state];
@@ -99,14 +103,14 @@ function show(i){open[i]=true;const e=$("a"+i);e.classList.add("open","glow");fl
 function judge(k){const steal=state=="checkS";state=steal?"steal":"play";
 if(k>=0&&open[k]){buzz();panel();$("info").insertAdjacentHTML("beforeend",`<span>„${q.a[k].name}“ ist schon offen!</span>`);return}
 if(k<0)return wrong(steal);
-show(k);pot+=q.a[k].p;later(ding,250);say(Math.random()<.5?"right":"hit",500);
+show(k);pot+=q.a[k].p;later(ding,250);later(()=>banner(k),600);
 if(steal)return award(team);if(open.filter(x=>x).length==q.a.length)return award(team);panel()}
 function miss(){if(state!="play"&&state!="steal")return;if(Date.now()<lock)return;lock=Date.now()+1500;wrong(state=="steal")}
 function wrong(steal){buzz();const n=steal?1:strikes+1;document.body.insertAdjacentHTML("beforeend",`<div id="bigx">${"<i>✖</i>".repeat(n)}</div>`);const x=$("bigx");later(()=>x.remove(),1300);
 if(steal){say("miss",500);return award(1-team)}
 strikes++;if(strikes<3){say("miss",500);state="play";panel()}else{team=1-team;state="steal";say("dsteal",600);panel()}}
 function award(t){state="busy";const sum=pot*mult();panel();later(()=>{team=t;score[t]+=sum;$("s"+t).textContent=score[t];applause();state=open.every(x=>x)?"next":"reveal";panel();$("info").innerHTML=`<span id="pot">+${sum}</span><span>für ${TN[t]}!</span>`},1400)}
-function reveal(){if(state!="reveal")return;state="busy";$("btns").innerHTML="";const rest=q.a.map((_,i)=>i).filter(i=>!open[i]).reverse();rest.forEach((i,n)=>later(()=>{show(i);tone(520,.25)},n*900));later(()=>{state="next";const h=$("info").innerHTML;panel();$("info").innerHTML=h},rest.length*900)}
+function reveal(){if(state!="reveal")return;state="busy";$("btns").innerHTML="";const rest=q.a.map((_,i)=>i).filter(i=>!open[i]).reverse();const gap=com?3200:900;rest.forEach((i,n)=>later(()=>{show(i);tone(520,.25);later(()=>banner(i),300)},n*gap));later(()=>{state="next";const h=$("info").innerHTML;panel();$("info").innerHTML=h},rest.length*gap)}
 function next(){if(state!="next")return;clear();intro()}
 function final(){if(state!="next")return;clear();state="end";const w=score[0]==score[1]?-1:score[0]>score[1]?0:1;
 app.innerHTML=`<h1>🏆 ${w<0?"Unentschieden!":TN[w]+" gewinnt!"}</h1><h2>${TN[0]} ${score[0]} · ${TN[1]} ${score[1]}</h2>${btn("Neues Spiel","menu()")}`;jingle();applause();say("dwin",1200);
