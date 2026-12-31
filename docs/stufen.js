@@ -34,7 +34,7 @@ H.stufe={opts:[["Los, kurz (bis Stufe 4)",4],["Los, alle 8 Stufen",8]],
   turn(){const q=this.who();if(q.skip){q.skip=false;clear();R.msg=`⛔ ${q.name} muss aussetzen.`;R.stage="wait";this.pub();return later(()=>this.next(),2000)}this.send("draw")},
   pub(){R.seq++;const q=this.who();play({stage:R.stage,who:q.id,name:q.name,seq:R.seq,msg:R.msg,lv:q.lv,aufgabe:SN[q.lv-1],
       piles:R.stage==="draw"?R.pl.map((p,i)=>[i,p.name,p.pile[p.pile.length-1]||null]).filter(x=>x[2]&&x[2][0]!==7):[],
-      ziele:R.stage==="play"?R.pl.map((p,i)=>[i,p.name,p===q||p.skip]).filter(x=>!x[2]).map(x=>[x[0],x[1]]):[],laidAlready:!!q.laid});this.hands();
+      ziele:R.stage==="play"?R.pl.map((p,i)=>[i,p.name,p===q||p.skip]).filter(x=>!x[2]).map(x=>[x[0],x[1]]):[],laidAlready:!!q.laid,sn:SN,st:Object.fromEntries(R.pl.map(p=>[p.id,[p.lv,!!p.laid]]))});this.hands();
     B.innerHTML=stopBtn+`<button class="dim" onclick="H.stufe.finish()">🏁 Jetzt werten</button>`;this.show()},
   send(stage){clear();R.stage=stage;this.pub();let s=75;every(()=>{if($("st2"))$("st2").textContent=--s;if(s<=0){clear();this.auto()}},1000)},
   auto(){const q=this.who();R.msg="";if(R.stage==="draw")q.h.push(this.draw1()),sortiere(q.h);let i=q.h.length-1;while(i>0&&q.h[i][0]>5)i--;R.stage="play";R.msg=q.name+" war zu langsam.";this.drop(i)},
