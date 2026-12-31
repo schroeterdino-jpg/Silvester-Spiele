@@ -1,4 +1,4 @@
-2
+3
 20940e68ce183e0e142b16142f955009cb8edd3b blitz/index.html
 7077c556f75a0515ac5718effcce4ab7367a5775 blitz/v/0.mp3
 44b412027d0b3c703c91b9e8459db804b7eb525c blitz/v/1.mp3
@@ -310,7 +310,29 @@ dd44879f7fb91f149e9f7e9a7bd7656e293f8c94 blitz/v/97.mp3
 bf08119ff0c5eecef93deeabb8c867e28143cfa6 blitz/v/98.mp3
 db10232bf0b02ae8c03f1638f7e6f290c4c4ecd6 blitz/v/99.mp3
 6b13aebabf91516abe8aee2d1d263260b241364c bombe/index.html
-8a9e5faa81bc4e53dda716424fae8f271ee52c53 index.html
+54fccb07b6c6fec4dc8753da6a42f44527e67f9c duell/index.html
+abbd2dc07b9ece2ac52d42ecaf8234aa9e637d1d duell/v/dbuzz0.mp3
+2b55477ed80999bbab2fcad57531d2c267ea1903 duell/v/ddrei0.mp3
+2b4b3c084b0bf89c89e1c676c661df13d6aa3533 duell/v/dface0.mp3
+eb60ec940b7fcf28d9d5c41864d7324f75ba647f duell/v/dface1.mp3
+993d0adf5f7fcb7a6b4ee23547345c7aa7300f0d duell/v/dround0.mp3
+0c799d137cd635bb4c20fd0b55d0576cf0ae7bf0 duell/v/dstart0.mp3
+1e93e0f8447bbf46955a5afa9aa293ca2e8c58d1 duell/v/dstart1.mp3
+fff9b69745d6e7f88bce194655f8675dcaffb9f3 duell/v/dsteal0.mp3
+191344a0194ba0040e02be7d66a1b8c8fdf6645d duell/v/dsteal1.mp3
+8b22d0d567f2b5e692961403792d0cf42b484a45 duell/v/dwin0.mp3
+52fcc3eea83f0e671ad5a257bc5e3caef17844f2 duell/v/dzwei0.mp3
+e81ac6e8f8df5512db48b300df3c5df1fb3ad943 duell/v/hit0.mp3
+37097e2f36465b93dc1c76e97b7c47dde960fad1 duell/v/hit1.mp3
+18bf2bef1d551b34bc2439204eb37c16552f0cd4 duell/v/hit2.mp3
+52d0024bac2dadfb755f6e30908e02a9f696e9df duell/v/hit3.mp3
+d8a980cf3b7269e8c0d81fcce450f9e24a472e6f duell/v/hit4.mp3
+ae046d65669299d01d5751fecca9e55bb5c2eeba duell/v/miss0.mp3
+9f56e17aa8e5de7dd4d60adf4873ecfb688694ad duell/v/miss1.mp3
+f0c2ab36f3f926eb1db4dfd8a113c0418fb25f9a duell/v/miss2.mp3
+52444dcb6e0117d3b9444f2869a8e69659949c8d duell/v/right0.mp3
+9ab6ab54e0ae49dd0ffc35054b027d135136ad46 duell/v/right1.mp3
+b1bcb06b93c5758e3e564874e4a89103c6a9478b index.html
 c3261795226481cbc4b8595ce1680100b4e548fe profi/index.html
 61fc1740b2d9e2a78d6661a2cec9dece6fe300d9 profi/v/boom0.mp3
 f9893af97b4d71219881f24cf0a2f9f684f1e8b8 profi/v/boom1.mp3
