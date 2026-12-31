@@ -26,3 +26,6 @@ function mqtt(url,subs,onmsg,onstate){
 }
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let AC;function beep(f,d,type,vol,delay){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(delay||0);o.type=type||"square";o.frequency.value=f;g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+// Bildschirm anlassen, solange die Seite offen ist
+let WL;function wach(){if(navigator.wakeLock&&!document.hidden)navigator.wakeLock.request("screen").then(l=>WL=l).catch(()=>{})}
+document.addEventListener("visibilitychange",wach);document.addEventListener("pointerdown",()=>{if(!WL||WL.released)wach()});wach();
