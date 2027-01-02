@@ -1,0 +1,2 @@
+Wortliste erstellt aus german-words-dict (Apache-2.0, auf Basis german-pos-dict / Morphy, CC-BY-SA)
+und all-the-german-words (MIT). Nur Nomen.
