@@ -11,7 +11,8 @@ const WKCAT=[
 {n:"Lange Wörter (mind. 7 Buchstaben)",min:7}];
 const WKSTART=["Auto","Haus","Blume","Garten","Sonne","Wolke","Tisch","Lampe","Kuchen","Silvester","Rakete","Fenster","Banane","Feuerwerk"];
 let wkSurprise=true;const wkDict={};
-async function wkLaden(l){if(!wkDict[l]){const r=await fetch(`woerter/${l}.txt`);if(!r.ok)throw 0;wkDict[l]=new Set((await r.text()).split("\n"))}return wkDict[l]}
+// Wortliste als Text durchsuchen und nur wenige behalten, sonst wird der Fernseher zu voll
+async function wkLaden(l){if(!wkDict[l]){const r=await fetch(`woerter/${l}.txt`);if(!r.ok)throw 0;const t="\n"+await r.text()+"\n",alt=Object.keys(wkDict);if(alt.length>=3)delete wkDict[alt[0]];wkDict[l]={has:w=>t.includes("\n"+w+"\n"),text:t}}return wkDict[l]}
 H.wort={
   get opts(){return[...WKM.map((m,i)=>[m.n,i]),[`Überraschungsrunden: ${wkSurprise?"an":"aus"}`,99]]},
   start(m){if(m===99){wkSurprise=!wkSurprise;return intro("wort")}

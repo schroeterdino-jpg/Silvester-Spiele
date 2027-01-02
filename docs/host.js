@@ -23,11 +23,11 @@ const wartet={};
 // Zuschauer-Seite: das Fernsehbild nur dann verschicken, wenn jemand zusieht
 let zuschauer=0,spiegelAlt="",spiegelZeit=0,spiegelWartet=false,spiegelSeit=0;
 function spiegeln(){if(!net||Date.now()-zuschauer>15000||spiegelWartet)return;
-  const rest=600-(Date.now()-spiegelZeit);if(rest>0){spiegelWartet=true;setTimeout(()=>{spiegelWartet=false;spiegeln()},rest);return}
+  const rest=1000-(Date.now()-spiegelZeit);if(rest>0){spiegelWartet=true;setTimeout(()=>{spiegelWartet=false;spiegeln()},rest);return}
   spiegelZeit=Date.now();const c=A.cloneNode(true),bilder=A.querySelectorAll("canvas");
   c.querySelectorAll("canvas").forEach((e,i)=>{const im=document.createElement("img");im.id=e.id;im.src=bilder[i].toDataURL("image/png");e.replaceWith(im)});
   const html=c.innerHTML;if(html===spiegelAlt&&Date.now()-spiegelSeit<4000)return;spiegelAlt=html;spiegelSeit=Date.now();
-  if(html.length<700000)net.pub("sil26/"+code+"/tv",{html})}
+  if(html.length<700000)net.pubEine("sil26/"+code+"/tv",{html})}
 setInterval(spiegeln,1000);
 new MutationObserver(spiegeln).observe(A,{childList:true,subtree:true,attributes:true,characterData:true});
 function onMsg(topic,m){

@@ -17,7 +17,7 @@ const later=(f,ms)=>timers.push(setTimeout(f,ms)),every=(f,ms)=>timers.push(setI
 function clear(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
 function form(msg){clear();A.innerHTML=`<h1>🎉 Silvester-Show</h1>${msg?`<p>${esc(msg)}</p>`:""}<input id="c" inputmode="numeric" maxlength="4" placeholder="Code vom Fernseher" value="${esc(code)}"><input id="n" maxlength="14" placeholder="Dein Name" value="${esc(name)}"><button onclick="join()">Mitmachen</button><a href="tv.html" style="color:#9d8fd6;font-size:15px;margin-top:20px">Ich bin der Spielleiter (Fernseher)</a>`}
 function join(){const c=$("c").value.trim(),n=$("n").value.trim();if(!/^\d{4}$/.test(c)||!n)return form("Bitte 4-stelligen Code und Namen eingeben.");
-  code=c;name=n;store.set("sname",n);beep(660,.1);if(net)net.close();S=null;cur="";joined=false;
+  code=c;name=n;store.set("sname",n);try{history.replaceState(null,"","?c="+c)}catch(e){}beep(660,.1);if(net)net.close();S=null;cur="";joined=false;
   const b=BROKERS[(+c[0]-1)]||BROKERS[0],T="sil26/"+c;
   A.innerHTML=`<h1>Verbinde …</h1><button class="dim" onclick="leave()">Zurück</button>`;
   net=mqtt(b,[T+"/all",T+"/p/"+ID],onMsg,up=>{$("net").textContent=up?"":"Verbindung wird aufgebaut …";if(up)hello()});
@@ -29,7 +29,7 @@ function bossBar(){const b=$("boss");let h="",top=false;
   b.className=top?"top":"";if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
 function cmd(i){const a=S.btns[i];if(/Abbrechen|werten$/.test(a)&&!confirm("Spiel wirklich beenden?"))return;tx({t:"cmd",a})}
 function einladen(){const u=location.origin+location.pathname.replace(/index\.html$/,"")+"?c="+code;location.href="https://wa.me/?text="+encodeURIComponent("Spiel mit bei unserem Spieleabend! Link antippen, Namen eingeben, auf Mitmachen tippen: "+u+"\n\nUnser Fernsehbild auf deinem Fernseher oder Laptop: "+u.replace("?c=","zuschauen.html?c="))}
-function raus(){tx({t:"leave"});const n=net;net=null;leave();setTimeout(()=>n&&n.close(),600)}
+function raus(){try{history.replaceState(null,"",location.pathname)}catch(e){}tx({t:"leave"});const n=net;net=null;leave();setTimeout(()=>n&&n.close(),600)}
 function leave(){$("boss").innerHTML="";$("boss").dataset.h="";if(net)net.close();net=null;S=null;cur="";form()}
 const tx=o=>{o.id=ID;if(net)net.pub("sil26/"+code+"/h",o)};
 const hello=()=>tx({t:"join",n:name});
