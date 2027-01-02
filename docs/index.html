@@ -54,6 +54,16 @@ function render(me){
   const g=GAMES[S.g];if(g)g();
 }
 function countdown(then){let n=3;const f=()=>{A.innerHTML=`<h1 style="font-size:120px">${n}</h1>`;beep(440,.15)};f();every(()=>{n--;if(n>0)f();else{clear();beep(880,.3);then()}},1000)}
+// Wuerfel am Handy drehen sich wie am Fernseher (gehaltene bleiben liegen)
+function drehen(held,vals){
+  const P={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]},T={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]},
+    F=[[1,""],[6,"rotateY(180deg)"],[3,"rotateY(90deg)"],[4,"rotateY(-90deg)"],[2,"rotateX(90deg)"],[5,"rotateX(-90deg)"]];
+  A.querySelectorAll(".pd").forEach((e,i)=>{if(held[i])return;const s=e.offsetWidth,t=T[vals[i]];
+    e.style.cssText+=";display:block;padding:0;background:transparent;box-shadow:none;perspective:400px";
+    e.innerHTML=`<div style="position:relative;width:100%;height:100%;transform-style:preserve-3d">${F.map(([v,r])=>`<div style="position:absolute;inset:0;border-radius:14px;background:#fff;box-shadow:inset 0 0 8px #7a63c9;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:7px;transform:${r} translateZ(${s/2}px)">${[0,1,2,3,4,5,6,7,8].map(k=>`<i style="margin:auto;width:70%;aspect-ratio:1;border-radius:50%;background:${P[v].includes(k)?"#12052e":"transparent"}"></i>`).join("")}</div>`).join("")}</div>`;
+    const end=`translateZ(${-s/2}px) rotateX(${t[0]}deg) rotateY(${t[1]}deg)`;
+    e.firstChild.style.transform=end;
+    e.firstChild.animate([{transform:`translateZ(${-s/2}px) rotateX(${t[0]-720-i*90}deg) rotateY(${t[1]-720}deg)`},{transform:end}],{duration:1100,easing:"cubic-bezier(.2,.8,.25,1)"})})}
 function press(el,f){el.addEventListener("pointerdown",e=>{e.preventDefault();f()})}
 function tapper(build){const rid=S.rid;L={rid,c:0,sent:0};countdown(()=>{build();every(()=>{if(L.c!==L.sent){L.sent=L.c;tx({t:"in",rid,c:L.c})}},250);every(()=>{if(L.c)tx({t:"in",rid,c:L.c})},1500)})}
 function pad(rid){
@@ -172,6 +182,7 @@ const GAMES={
      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%">${d.stage==="roll"?d.opts.map(o=>`<button class="${o[2]?"blue":"dim"}" data-c="${o[0]|0}" style="margin:0;font-size:15px;border-radius:12px;padding:9px 4px">${o[2]?esc(o[1])+": <b>"+(o[2]|0)+"</b>":"✖ "+esc(o[1])+" streichen"}</button>`).join(""):""}</div>`;
    const paint=()=>A.querySelectorAll(".pd").forEach((e,i)=>{e.style.background=held[i]?"#ffd23c":"#fff";e.style.boxShadow=held[i]?"0 0 14px #ffd23c":"none"});paint();
    if(can)A.querySelectorAll(".pd").forEach(e=>press(e,()=>{held[+e.dataset.i]^=1;paint();tx({t:"in",rid,a:"hold",held})}));
+   if(d.stage==="rolling")drehen(held,d.d);
    if($("r"))$("r").onclick=()=>{$("r").disabled=true;tx({t:"in",rid,a:"roll",held})};
    let sure=null;A.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{if(sure!==b){if(sure){sure.style.outline="";sure.innerHTML=sure.dataset.t}sure=b;b.dataset.t=b.innerHTML;b.style.outline="4px solid #ffd23c";b.innerHTML="Nochmal tippen ✔";return}tx({t:"in",rid,a:"write",i:+b.dataset.c});wait("Eingetragen!")});
    if(d.opts.length&&d.stage==="roll")A.insertAdjacentHTML("beforeend",'<p style="font-size:13px">Feld zweimal antippen zum Eintragen. ✖ heißt: Feld mit 0 Punkten streichen.</p>')},
