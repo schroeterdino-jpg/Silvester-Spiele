@@ -23,7 +23,7 @@ H.mono={opts:[["Los (bis nur einer übrig ist)",0],["Kurz: 45 Minuten",45],["Lan
     const n=MF.filter((x,k)=>x.t===f.t&&R.own[k]&&R.own[k].o===o.o).length;
     if(f.t==="b")return 25*Math.pow(2,n-1)*(mult||1);
     return sum*(mult||n===2?10:4)},
-  pay(q,n,to){if(n<=0)return;if(q.money>=n){q.money-=n;if(to)to.money+=n}else R.debts.push({p:q.id,to:to?to.id:null,n})},
+  pay(q,n,to){if(n<=0)return;if(q.money>=n){q.money-=n;if(to==="mitte")R.pot=(R.pot||0)+n;else if(to)to.money+=n}else R.debts.push({p:q.id,to:to==="mitte"?to:to?to.id:null,n})},
   // ---------- Zug ----------
   turn(){clear();if(R.bis&&Date.now()>R.bis)return this.finish();
     let n=0;do{R.t=(R.t+1)%R.pl.length}while(this.who().out&&++n<9);
@@ -33,12 +33,12 @@ H.mono={opts:[["Los (bis nur einer übrig ist)",0],["Kurz: 45 Minuten",45],["Lan
     every(()=>{R.dice=k<7?[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)]:[a,b];beep(300+k*40,.05);this.draw();if(++k<8)return;clear();
       R.again=false;
       if(q.jail){if(pasch){q.jail=0;R.msg=`${q.name} würfelt einen Pasch und ist frei!`}
-        else if(++q.jail>3){q.jail=0;R.msg=`${q.name} zahlt 50 € und ist frei.`;this.pay(q,50)}
+        else if(++q.jail>3){q.jail=0;R.msg=`${q.name} zahlt 50 € und ist frei.`;this.pay(q,50,"mitte")}
         else{R.msg=`${q.name} bleibt im Knast.`;R.st="end";return this.show()}}
       else{if(pasch&&++R.dbl===3){R.msg=`Dritter Pasch: ${q.name} geht in den Knast!`;this.jail(q);return this.after()}R.again=pasch;R.msg=`${q.name} würfelt ${sum}${pasch?" (Pasch!)":""}.`}
       this.walk(q,sum,()=>this.land(q,1))},90)},
   walk(q,n,done){R.st="moving";if(!n)return done();const d=n>0?1:-1;
-    const step=()=>{q.pos=(q.pos+d+40)%40;if(q.pos===0&&d>0){q.money+=200;beep(1046,.2,"triangle")}beep(500+q.pos*8,.05,"triangle");n-=d;this.draw();if(n)later(step,170);else later(done,300)};step()},
+    const step=()=>{q.pos=(q.pos+d+40)%40;if(q.pos===0&&d>0){q.money+=n===1?400:200;beep(1046,.2,"triangle")}beep(500+q.pos*8,.05,"triangle");n-=d;this.draw();if(n)later(step,170);else later(done,300)};step()},
   goto(q,i,mult){this.walk(q,(i-q.pos+40)%40,()=>this.land(q,mult))},
   jail(q){q.pos=10;q.jail=1;R.again=false;beep(120,.6,"sawtooth",.18)},
   land(q,mult){const i=q.pos,f=MF[i],sum=R.dice[0]+R.dice[1],n=f.n.replace(/\u00ad/g,"");
@@ -47,10 +47,11 @@ H.mono={opts:[["Los (bis nur einer übrig ist)",0],["Kurz: 45 Minuten",45],["Lan
       if(o.o!==q.id){const to=this.p(o.o),r=this.rent(i,sum,mult>1?(f.t==="b"?2:1):0);
         if(r){R.msg=`${q.name} zahlt ${euro(r)} Miete an ${to.name}.`;this.pay(q,r,to);beep(220,.3,"square",.12)}else R.msg=`${n} ist verpfändet. Keine Miete.`}
       else R.msg=`${n} gehört ${q.name} selbst.`}
-    else if(f.t==="steuer"){R.msg=`${q.name} zahlt ${euro(f.v)} Steuer.`;this.pay(q,f.v)}
+    else if(f.t==="steuer"){R.msg=`${q.name} zahlt ${euro(f.v)} Steuer.`;this.pay(q,f.v,"mitte")}
     else if(f.t==="ab"){R.msg=`${q.name} muss in den Knast!`;this.jail(q)}
     else if(f.t==="glueck"||f.t==="kasse")return this.draw_card(q,f.t);
-    else R.msg=f.t==="knast"?`${q.name} ist nur zu Besuch.`:f.t==="frei"?`${q.name} macht Pause.`:`${q.name} steht auf Start.`;
+    else if(f.t==="frei"&&R.pot){R.msg=`🎉 ${q.name} bekommt ${euro(R.pot)} aus der Mitte!`;q.money+=R.pot;R.pot=0;beep(1046,.4,"square",.12)}
+    else R.msg=f.t==="knast"?`${q.name} ist nur zu Besuch.`:f.t==="frei"?`${q.name} macht Pause.`:`${q.name} landet genau auf Start: 400 €!`;
     this.after()},
   draw_card(q,t){const deck=t==="glueck"?MGLUECK:MKASSE,st=t==="glueck"?R.g:R.k,ix=st.shift(),[text,art,v]=deck[ix];if(art!=="frei")st.push(ix);
     R.card={t,text,name:q.name};R.st="card";R.msg=`${q.name} zieht eine Karte.`;beep(660,.15);beep(880,.2,"triangle",.1,.15);this.show();
@@ -59,9 +60,9 @@ H.mono={opts:[["Los (bis nur einer übrig ist)",0],["Kurz: 45 Minuten",45],["Lan
       if(art==="bahn")return this.goto(q,[5,15,25,35].find(x=>x>q.pos)??5,2);
       if(art==="werk")return this.goto(q,q.pos>=12&&q.pos<28?28:12,2);
       if(art==="zurueck")return this.walk(q,-3,()=>this.land(q,1));
-      if(art==="knast")this.jail(q);else if(art==="frei")q.cards.push(t);else if(art==="plus")q.money+=v;else if(art==="minus")this.pay(q,v);
+      if(art==="knast")this.jail(q);else if(art==="frei")q.cards.push(t);else if(art==="plus")q.money+=v;else if(art==="minus")this.pay(q,v,"mitte");
       else if(art==="jedem")for(const o of others)this.pay(q,v,o);else if(art==="vonjedem")for(const o of others)this.pay(o,v,q);
-      else if(art==="haus")this.pay(q,Object.values(R.own).filter(o=>o.o===q.id).reduce((s,o)=>s+(o.h===5?v[1]:o.h*v[0]),0));
+      else if(art==="haus")this.pay(q,Object.values(R.own).filter(o=>o.o===q.id).reduce((s,o)=>s+(o.h===5?v[1]:o.h*v[0]),0),"mitte");
       this.after()},3800)},
   // Nach jeder Aktion: erst Schulden, dann Versteigerungen, dann weiter
   after(){if(ph!=="play")return;if(this.alive().length<2)return this.finish();
@@ -113,7 +114,7 @@ H.mono={opts:[["Los (bis nur einer übrig ist)",0],["Kurz: 45 Minuten",45],["Lan
     q.money=0;q.cards=[];R.debts=R.debts.filter(x=>x.p!==q.id);for(const x of R.debts)if(x.to===q.id)x.to=null;
     R.again=false;R.msg=`💸 ${q.name} ist pleite!`;beep(110,.9,"sawtooth",.2);this.after()},
   paydebt(q){const k=R.debts.findIndex(x=>x.p===q.id);if(k<0||R.st!=="debt")return;const d=R.debts[k];if(q.money<d.n)return;
-    q.money-=d.n;const to=d.to&&this.p(d.to);if(to&&!to.out)to.money+=d.n;R.debts.splice(k,1);R.msg=`${q.name} hat bezahlt.`;this.after()},
+    q.money-=d.n;const to=d.to&&this.p(d.to);if(d.to==="mitte")R.pot=(R.pot||0)+d.n;else if(to&&!to.out)to.money+=d.n;R.debts.splice(k,1);R.msg=`${q.name} hat bezahlt.`;this.after()},
   buy(q,yes){if(R.st!=="buy"||q!==this.who())return;const i=q.pos,f=MF[i];
     if(!yes)return this.auction(i);
     if(q.money<f.p)return;q.money-=f.p;R.own[i]={o:q.id,h:0,mort:false};R.msg=`${q.name} kauft ${f.n.replace(/\u00ad/g,"")}.`;beep(880,.2,"triangle");this.after()},
@@ -127,7 +128,7 @@ H.mono={opts:[["Los (bis nur einer übrig ist)",0],["Kurz: 45 Minuten",45],["Lan
     if(m.a==="roll"&&mine)this.roll();
     else if(m.a==="buy"&&mine)this.buy(q,true);else if(m.a==="no"&&mine)this.buy(q,false);
     else if(m.a==="end"&&mine&&R.st==="end")this.turn();
-    else if(m.a==="jailpay"&&mine&&R.st==="roll"&&q.jail&&q.money>=50){q.money-=50;q.jail=0;R.msg=q.name+" zahlt 50 € und ist frei.";this.show()}
+    else if(m.a==="jailpay"&&mine&&R.st==="roll"&&q.jail&&q.money>=50){q.money-=50;R.pot=(R.pot||0)+50;q.jail=0;R.msg=q.name+" zahlt 50 € und ist frei.";this.show()}
     else if(m.a==="jailcard"&&mine&&R.st==="roll"&&q.jail&&q.cards.length){const t=q.cards.shift();(t==="glueck"?R.g:R.k).push((t==="glueck"?MGLUECK:MKASSE).findIndex(c=>c[1]==="frei"));q.jail=0;R.msg=q.name+" spielt die Freikarte.";this.show()}
     else if(m.a==="bid"&&R.st==="auction"){const plus=[1,10,50,100].includes(m.plus)?m.plus:0,n=R.auc.bid+plus;if(!plus||n>q.money)return;R.auc.bid=n;R.auc.by=q.id;R.auc.left=Math.max(R.auc.left,10);beep(600+Math.min(n,900),.1);this.show()}
     else if(["build","sell","mort","unmort"].includes(m.a))this.manage(q,m.a,i);
@@ -194,6 +195,7 @@ H.mono={opts:[["Los (bis nur einer übrig ist)",0],["Kurz: 45 Minuten",45],["Lan
         s+=text(550,625,o?"gehört "+esc(this.p(o.o).name):"Preis "+f.p+" €",30);
         if(f.t==="s")s+=text(550,680,`Miete ${f.m[0]} € · ganze Farbe ${f.m[0]*2} €`,26)+text(550,720,`1 Haus ${f.m[1]} · 2: ${f.m[2]} · 3: ${f.m[3]}`,26)+text(550,760,`4 Häuser ${f.m[4]} · Hotel ${f.m[5]} €`,26)+text(550,800,`Haus kostet ${MH[f.g]} €`,24);
         else s+=para(f.t==="b"?"Miete 25, 50, 100 oder 200 €, je nach Anzahl Bahnhöfe":"Miete: 4-mal der Wurf, mit beiden Werken 10-mal",690,28,32)}}
+    s+=text(550,862,"💰 In der Mitte: "+(R.pot||0)+" €",34);
     const left=R.bis?Math.max(0,Math.ceil((R.bis-Date.now())/60000)):0;
     if(R.bis)s+=text(550,900,left?`noch ${left} Minuten`:"Letzte Runde!",28);
     const cnt=id=>Object.values(R.own).filter(o=>o.o===id).length;
