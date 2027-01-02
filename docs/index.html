@@ -185,6 +185,11 @@ const GAMES={
     <div id="zieh" style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px"></div><div id="shand" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:12px 4px;width:100%"></div><div id="akt" style="display:flex;flex-wrap:wrap;justify-content:center"></div>${stufenkarte(d)}`;
    if(mine&&d.stage==="draw"){const z=$("zieh");z.innerHTML=`<button data-f="" style="width:100%">🂠 Vom Stapel ziehen</button>`+d.piles.map(p=>`<button class="dim" data-f="${p[0]|0}" style="display:flex;align-items:center;gap:6px;font-size:14px;border-radius:14px;padding:6px 10px">${skarte(p[2],44)} von ${esc(p[1])}</button>`).join("");
      z.querySelectorAll("button").forEach(b=>b.onclick=()=>{z.innerHTML="";tx({t:"in",rid,seq:d.seq,a:"draw",from:b.dataset.f===""?null:+b.dataset.f})})}paintHand()},
+ stapel(){const rid=S.rid,d=S.d;let weg=false;
+   A.innerHTML=`<div style="border:3px solid #fff;border-radius:16px;background:#6b2fd0;padding:14px;width:100%;max-width:340px;text-align:center;font-size:21px;font-weight:900">${esc(d.cat)}</div><div style="border:3px solid #fff;border-radius:16px;background:#d6246e;width:110px;margin:10px auto;text-align:center;font-size:70px;font-weight:900">${esc(d.letter)}</div><input id="w" maxlength="30" autocomplete="off" placeholder="Dein Wort mit ${esc(d.letter)}"><button id="ok">Abschicken</button><p id="tm"></p>`;
+   const send=()=>{const v=$("w")&&$("w").value.trim();if(!v||weg)return;weg=true;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
+   $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
+   let left=d.sec;$("tm").textContent=left+" Sekunden";every(()=>{left--;if($("tm"))$("tm").textContent=Math.max(0,left)+" Sekunden";if(left===0)send()},1000)},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};

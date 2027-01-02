@@ -45,7 +45,7 @@ function back(){if(window.H&&H.musik){H.musik.run=0;H.musik.stop()}clear();R={};
 function kick(i){if(confirm(P[i].n+" entfernen?")){P.splice(i,1);save();back()}}
 function reset(){if(H.musik)H.musik.stop();if(!confirm("Wirklich alles neu? Alle Punkte sind dann weg."))return;net.pub("sil26/"+code+"/all",{t:"end"},true);P=[];tries=0;dbl=false;clear();start();save()}
 // Knoepfe, die der Spielleiter auch vom Handy aus druecken darf
-function remote(){return[...A.querySelectorAll('[onclick^="H.letter"]'),...B.querySelectorAll("button")].filter(e=>e.textContent!=="Neu")}
+function remote(){return[...A.querySelectorAll('[onclick^="H.letter"],[onclick^="H.stapel"]'),...B.querySelectorAll("button")].filter(e=>e.textContent!=="Neu")}
 function label(e){const t=[...e.children].map(c=>c.textContent).join(": ");return t?((e.getAttribute("style")||"").includes("line-through")?"✖ ":"")+t:e.textContent}
 const watch=new MutationObserver(()=>{const k=JSON.stringify(remote().map(e=>[label(e),e.getAttribute("style")]));if(k!==lastBtns){lastBtns=k;publish()}});
 for(const e of[A,B])watch.observe(e,{childList:true,subtree:true});
