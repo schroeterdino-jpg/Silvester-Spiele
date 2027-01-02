@@ -1,0 +1,36 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Silvester-Show – Zuschauen</title><link rel="stylesheet" href="style.css">
+<style>
+body{font-size:4.2vmin;display:flex;flex-direction:column}#a{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5vmin;padding:2vmin;overflow:hidden}
+#bar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;font-size:3vmin;padding:0 1vmin 1vmin}
+#bar button{padding:.45em 1em;margin:.2em}
+#top{position:fixed;top:1vmin;right:2vmin;font-size:3vmin;color:#9d8fd6}
+.row{display:flex;gap:4vmin;align-items:center;justify-content:center;width:100%}
+.qr{background:#fff;border-radius:2vmin;padding:1.5vmin;width:38vmin;height:38vmin}.qr svg{width:100%;height:100%}
+.code{font-size:15vmin;font-weight:900;letter-spacing:1vmin;color:#35d6ff;text-shadow:0 0 3vmin #35d6ff}
+.lane{position:relative;width:96%;flex:1;max-height:9vmin;min-height:0;background:#ffffff14;border-radius:2vmin;border-right:1.5vmin dashed #fff;text-align:left}
+.lane i{position:absolute;top:50%;transform:translateY(-50%);font-style:normal;white-space:nowrap;font-weight:800;transition:left .3s linear;font-size:min(4.5vmin,100%)}
+.board{display:flex;flex-flow:column wrap;justify-content:flex-start;align-content:center;max-height:62vmin;gap:.6vmin 3vmin}
+.board div{display:flex;justify-content:space-between;gap:3vmin;min-width:55vmin;padding:.4vmin 2vmin;border-radius:3vmin;background:#ffffff14;font-weight:800;font-size:3.8vmin}
+canvas#cv{background:#fff;border-radius:2vmin;height:64vmin;aspect-ratio:4/3}
+#conf{position:fixed;inset:0;pointer-events:none}
+#wach{position:fixed;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
+
+#a img#cv{background:#fff;border-radius:2vmin;height:64vmin;aspect-ratio:4/3}#a .zu{display:none}#a,#a *{pointer-events:none}#a #f input,#a #f button{pointer-events:auto}
+input{font:800 6vmin system-ui;text-align:center;border-radius:2vmin;border:.6vmin solid #ffd23c;padding:1vmin;width:50vmin}
+</style><div id="top"></div><div id="a"></div>
+<script src="net.js"></script><script>
+const A=document.getElementById("a"),TOP=document.getElementById("top");
+const ID="z"+Math.random().toString(36).slice(2,9);let code=(new URLSearchParams(location.search).get("c")||"").replace(/\D/g,""),net,seen=0;
+// Nur Darstellung uebernehmen: keine Skripte, keine Ereignisse, keine fremden Adressen
+function sauber(html){const d=new DOMParser().parseFromString(html,"text/html");
+  d.querySelectorAll("script,iframe,object,embed,link,meta,base,form,a,video,audio").forEach(e=>e.remove());
+  for(const e of d.body.querySelectorAll("*"))for(const a of[...e.attributes])if(/^on/i.test(a.name)||/^(href|xlink:href|action|formaction|srcdoc)$/i.test(a.name)||(a.name==="src"&&!a.value.startsWith("data:image/")))e.removeAttribute(a.name);
+  return d.body.innerHTML}
+function form(){A.innerHTML=`<div id="f" style="display:contents"><h1>👀 Zuschauen</h1><p>Code vom anderen Fernseher:</p><input id="c" inputmode="numeric" maxlength="4" value="${esc(code)}"><button onclick="los()">Los ▶</button></div>`;document.getElementById("c").onkeydown=e=>{if(e.key==="Enter")los()}}
+function los(){const c=document.getElementById("c");if(c)code=c.value.trim();if(!/^\d{4}$/.test(code))return form();history.replaceState(null,"","?c="+code);
+  A.innerHTML="<h1>Verbinde …</h1><p>Der Fernseher mit dem Code "+code+" muss an sein.</p>";seen=0;if(net)net.close();
+  net=mqtt(BROKERS[+code[0]-1]||BROKERS[0],["sil26/"+code+"/tv"],(t,m)=>{if(typeof m.html!=="string")return;seen=Date.now();TOP.textContent="● live";A.innerHTML=sauber(m.html)},up=>{TOP.textContent=up?"● verbunden":"○ Verbindung wird aufgebaut …";if(up)hallo()})}
+const hallo=()=>net&&net.pub("sil26/"+code+"/h",{t:"watch",id:ID});
+setInterval(()=>{hallo();if(seen&&Date.now()-seen>12000)TOP.textContent="Warte auf den anderen Fernseher …"},4000);
+if(/^\d{4}$/.test(code))los();else form();
+</script></html>

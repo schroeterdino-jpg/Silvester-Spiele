@@ -20,8 +20,19 @@ function state(){return{t:"s",ph,g:game,rid,d:data,title:(TITLES[game]||[""])[0]
 function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word});if(game==="karte"&&ph==="play")H.karte.hands();if(game==="stufe"&&ph==="play")H.stufe.hands();if(game==="domino"&&ph==="play")H.domino.hands()}
 setInterval(()=>{publish();if(ph==="lobby")lobby()},3000);
 const wartet={};
+// Zuschauer-Seite: das Fernsehbild nur dann verschicken, wenn jemand zusieht
+let zuschauer=0,spiegelAlt="",spiegelZeit=0,spiegelWartet=false,spiegelSeit=0;
+function spiegeln(){if(!net||Date.now()-zuschauer>15000||spiegelWartet)return;
+  const rest=600-(Date.now()-spiegelZeit);if(rest>0){spiegelWartet=true;setTimeout(()=>{spiegelWartet=false;spiegeln()},rest);return}
+  spiegelZeit=Date.now();const c=A.cloneNode(true),bilder=A.querySelectorAll("canvas");
+  c.querySelectorAll("canvas").forEach((e,i)=>{const im=document.createElement("img");im.id=e.id;im.src=bilder[i].toDataURL("image/png");e.replaceWith(im)});
+  const html=c.innerHTML;if(html===spiegelAlt&&Date.now()-spiegelSeit<4000)return;spiegelAlt=html;spiegelSeit=Date.now();
+  if(html.length<700000)net.pub("sil26/"+code+"/tv",{html})}
+setInterval(spiegeln,1000);
+new MutationObserver(spiegeln).observe(A,{childList:true,subtree:true,attributes:true,characterData:true});
 function onMsg(topic,m){
   const id=String(m.id||"").slice(0,12);if(!/^[a-z0-9]+$/.test(id))return;let p=byId(id);
+  if(m.t==="watch"){if(Date.now()-zuschauer>15000)spiegelAlt="";zuschauer=Date.now();spiegeln();return}
   if(m.t==="join"){const n=String(m.n||"").trim().slice(0,14);if(!n)return;
     // "Simone 2" wird mit der verlassenen "Simone" zusammengelegt (nur zwischen zwei Spielen)
     const echt=p&&ph==="lobby"&&p.n.toLowerCase()!==n.toLowerCase()&&P.find(q=>q!==p&&q.n.toLowerCase()===n.toLowerCase()&&Date.now()-q.seen>30000);
@@ -45,7 +56,7 @@ let lastLobby="";
 function lobby(){ph="lobby";game="";
   const key=JSON.stringify([code,boss,teams,net&&net.ok,P.map(p=>[p.n,online(p),p.team])]);if(key===lastLobby&&$("lob"))return;lastLobby=key;
   const q=qrcode(0,"M");q.addData(joinUrl());q.make();
-  A.innerHTML=`<h1 id="lob">🎆 Silvester-Show</h1><div class="row"><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div><p>Handy-Kamera auf das Bild halten<br>oder Seite öffnen und Code eingeben:</p><div class="code">${net&&net.ok?code:"····"}</div><p style="font-size:2.6vmin;color:#9d8fd6">${esc(joinUrl().replace(/^https?:\/\//,"").replace(/\?.*/,""))}</p></div></div><div>${P.length?P.map((p,i)=>`<span onclick="kick(${i})">${p.id===boss?"👑":""}${chip(p)}</span>`).join(""):"Noch niemand da …"}</div>`;
+  A.innerHTML=`<h1 id="lob">🎆 Silvester-Show</h1><div class="row"><div class="qr">${q.createSvgTag({cellSize:4,margin:0,scalable:true})}</div><div><p>Handy-Kamera auf das Bild halten<br>oder Seite öffnen und Code eingeben:</p><div class="code">${net&&net.ok?code:"····"}</div><p style="font-size:2.6vmin;color:#9d8fd6">${esc(joinUrl().replace(/^https?:\/\//,"").replace(/\?.*/,""))}</p></div></div><div>${P.length?P.map((p,i)=>`<span onclick="kick(${i})">${p.id===boss?"👑":""}${chip(p)}</span>`).join(""):"Noch niemand da …"}</div><button class="dim zu" style="font-size:2.6vmin" onclick="location.href='zuschauen.html'">👀 Nur zuschauen (anderer Fernseher)</button>`;
   buttons();
 }
 function buttons(){
