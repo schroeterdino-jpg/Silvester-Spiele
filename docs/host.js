@@ -19,10 +19,16 @@ function start(c,keep){
 function state(){return{t:"s",ph,g:game,rid,d:data,title:(TITLES[game]||[""])[0],rules:(TITLES[game]||["",""])[1],full:P.length>=20,boss:byId(boss)&&online(byId(boss))?boss:"",btns:remote().map(label),pl:P.map(p=>[p.id,p.n,p.score,p.team])}}
 function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word});if(game==="karte"&&ph==="play")H.karte.hands();if(game==="stufe"&&ph==="play")H.stufe.hands()}
 setInterval(()=>{publish();if(ph==="lobby")lobby()},3000);
+const wartet={};
 function onMsg(topic,m){
   const id=String(m.id||"").slice(0,12);if(!/^[a-z0-9]+$/.test(id))return;let p=byId(id);
   if(m.t==="join"){const n=String(m.n||"").trim().slice(0,14);if(!n)return;
-    if(!p){if(P.length>=20){publish();return}let nn=n,i=2;while(P.some(q=>q.n.toLowerCase()===nn.toLowerCase()))nn=n+" "+i++;
+    if(!p){
+      // Wer mit demselben Namen zurueckkommt, bekommt seinen alten Platz samt Punkten
+      const alt=P.find(q=>q.n.toLowerCase()===n.toLowerCase());
+      if(alt){if(!online(alt)){delete wartet[id];net.pub("sil26/"+code+"/p/"+id,{sid:alt.id});return}
+        wartet[id]=wartet[id]||Date.now();if(Date.now()-wartet[id]<14000)return}
+      if(P.length>=20){publish();return}let nn=n,i=2;while(P.some(q=>q.n.toLowerCase()===nn.toLowerCase()))nn=n+" "+i++;
       p={id,n:nn,score:0,team:P.filter(q=>q.team===0).length>P.filter(q=>q.team===1).length?1:0,col:COL[P.length%COL.length],seen:Date.now()};P.push(p);save();beep(700,.12,"triangle");beep(1050,.15,"triangle",.08,.1);publish();if(ph==="lobby")lobby()}
     else{const was=online(p);p.seen=Date.now();if(!was){publish();if(ph==="lobby")lobby()}}return}
   if(!p)return;p.seen=Date.now();

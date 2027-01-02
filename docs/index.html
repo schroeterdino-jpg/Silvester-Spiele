@@ -11,7 +11,7 @@ canvas{background:#fff;border-radius:14px;touch-action:none;width:min(94vw,70vh*
 <script src="net.js"></script><script>
 const $=i=>document.getElementById(i),A=$("a");
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const ID=store.get("sid")||Math.random().toString(36).slice(2,10);store.set("sid",ID);
+let ID=store.get("sid")||Math.random().toString(36).slice(2,10);store.set("sid",ID);
 let code=(new URLSearchParams(location.search).get("c")||"").replace(/\D/g,""),name=store.get("sname")||"",net,S=null,seen=0,cur="",joined=false,word="",timers=[],L={};
 const later=(f,ms)=>timers.push(setTimeout(f,ms)),every=(f,ms)=>timers.push(setInterval(f,ms));
 function clear(){timers.forEach(t=>{clearTimeout(t);clearInterval(t)});timers=[]}
@@ -33,7 +33,7 @@ const tx=o=>{o.id=ID;if(net)net.pub("sil26/"+code+"/h",o)};
 const hello=()=>tx({t:"join",n:name});
 setInterval(()=>{if(net&&S)hello();if(S&&Date.now()-seen>9000)$("net").textContent="Warte auf den Fernseher …"},3000);
 function onMsg(topic,m){
-  if(topic.endsWith("/p/"+ID)){if(Array.isArray(m.hand)){const k=JSON.stringify([m.hand,m.can,m.fit]);if(k!==HAND.k){HAND={k,c:m.hand,can:m.can,fit:m.fit||[]};paintHand()}return}if(m.word){word=String(m.word);const w=$("word");if(w)w.textContent=word}return}
+  if(topic.endsWith("/p/"+ID)){if(m.sid){const alt=String(m.sid).replace(/[^a-z0-9]/g,"").slice(0,12);if(alt&&alt!==ID){ID=alt;store.set("sid",ID);net.close();location.replace(location.pathname+"?c="+code)}return}if(Array.isArray(m.hand)){const k=JSON.stringify([m.hand,m.can,m.fit]);if(k!==HAND.k){HAND={k,c:m.hand,can:m.can,fit:m.fit||[]};paintHand()}return}if(m.word){word=String(m.word);const w=$("word");if(w)w.textContent=word}return}
   if(m.t==="end"){if(S){leave();A.insertAdjacentHTML("afterbegin","<p>Die Show wurde neu gestartet. Bitte den neuen Code eingeben.</p>")}return}
   if(m.t!=="s"||!Array.isArray(m.pl))return;S=m;seen=Date.now();$("net").textContent="";
   const me=m.pl.find(p=>p[0]===ID);

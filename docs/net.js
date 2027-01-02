@@ -5,6 +5,8 @@ function mqtt(url,subs,onmsg,onstate){
   const str=s=>{const b=te.encode(s);return[b.length>>8,b.length&255,...b]};
   const send=(h,body)=>{if(!ws||ws.readyState!==1)return;let n=body.length,l=[];do{let d=n%128;n=n>>7;l.push(n?d|128:d)}while(n);ws.send(new Uint8Array([h,...l,...body]))};
   let last=Date.now();
+  // Haengende Verbindung verwerfen und sofort neu aufbauen, ohne auf den Browser zu warten
+  function neu(){if(dead)return;const alt=ws;ok=false;last=Date.now();onstate(false);if(alt){alt.onclose=null;try{alt.close()}catch(e){}}open()}
   function open(){
     if(dead)return;clearTimeout(timer);buf=[];
     ws=new WebSocket(url,"mqtt");ws.binaryType="arraybuffer";const me=ws;
@@ -18,10 +20,10 @@ function mqtt(url,subs,onmsg,onstate){
           let o;try{o=JSON.parse(td.decode(new Uint8Array(body.slice(p))))}catch(x){continue}
           if(o&&typeof o==="object")onmsg(td.decode(new Uint8Array(body.slice(2,2+tl))),o)}}};
     ws.onclose=()=>{clearTimeout(giveUp);if(me!==ws)return;ok=false;onstate(false);clearInterval(ping);clearInterval(ping);if(!dead)timer=setTimeout(open,1500);};
-    clearInterval(ping);ping=setInterval(()=>{if(Date.now()-last>45000){last=Date.now();ws.close()}else send(0xC0,[])},12000);
+    clearInterval(ping);ping=setInterval(()=>{if(Date.now()-last>16000)neu();else send(0xC0,[])},5000);
   }
   open();
-  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!dead&&ws.readyState>1){open()}});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!dead&&(ws.readyState>1||Date.now()-last>10000))neu()});
   return{pub(t,o,retain){send(0x30|(retain?1:0),[...str(t),...te.encode(JSON.stringify(o))])},close(){dead=true;clearInterval(ping);clearTimeout(timer);ws.close()},get ok(){return ok}};
 }
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
