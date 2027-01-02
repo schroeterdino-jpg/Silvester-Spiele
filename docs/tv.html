@@ -14,10 +14,15 @@ body{font-size:4.2vmin;display:flex;flex-direction:column}#a{flex:1;min-height:0
 canvas#cv{background:#fff;border-radius:2vmin;height:64vmin;aspect-ratio:4/3}
 #conf{position:fixed;inset:0;pointer-events:none}
 #wach{position:fixed;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
+body.voll #a{padding:0}body.voll #bar,body.voll #top{display:none}
 </style><video id="wach" src="wach.mp4" autoplay muted loop playsinline></video><div id="top"></div><div id="a"></div><div id="bar"></div><canvas id="conf"></canvas>
 <script src="net.js"></script><script>
 // Laufendes Video haelt den Bildschirmschoner fern
 const wv=document.getElementById("wach");let ton=null;
 // Viele Fernseher spielen nur eines ab: solange Musik oder Stimme laeuft, pausiert das Video
 const wp=()=>{if(ton&&!ton.paused&&!ton.ended)return;if(wv.paused)wv.play().catch(()=>{})};
-const origPlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this!==wv){ton=this;wv.pause();this.addEventListener("ended",wp,{once:true});this.addEventListener("pause",wp,{once:true})}return origPlay.call(this)};wp();setInterval(wp,3000);document.addEventListener("click",wp);document.addEventListener("keydown",wp);</script><script src="qr.js"></script><script src="host.js"></script><script src="duell.js"></script><script src="ludo.js"></script><script src="rad.js"></script><script src="mehr.js"></script><script src="musik.js"></script><script src="wuerfel.js"></script><script src="karten.js"></script><script src="stufen.js"></script><script src="stapel.js"></script><script src="schaetz.js"></script><script src="domino-logik.js"></script><script src="domino.js"></script><script src="wortkette-logik.js"></script><script src="wortkette.js"></script><script src="mono-daten.js"></script><script src="mono.js"></script></html>
+const origPlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this!==wv){ton=this;wv.pause();this.addEventListener("ended",wp,{once:true});this.addEventListener("pause",wp,{once:true})}return origPlay.call(this)};wp();setInterval(wp,3000);document.addEventListener("click",wp);document.addEventListener("keydown",wp);</script><script src="qr.js"></script><script src="host.js"></script><script src="duell.js"></script><script src="ludo.js"></script><script src="rad.js"></script><script src="mehr.js"></script><script src="musik.js"></script><script src="wuerfel.js"></script><script src="karten.js"></script><script src="stufen.js"></script><script src="stapel.js"></script><script src="schaetz.js"></script><script src="domino-logik.js"></script><script src="domino.js"></script><script src="wortkette-logik.js"></script><script src="wortkette.js"></script><script src="mono-daten.js"></script><script src="mono.js"></script><script>
+// Grosse Spielbretter fuellen den ganzen Fernseher, die Knoepfe hat dann der Spielleiter am Handy
+const vollbild=()=>document.body.classList.toggle("voll",!!A.querySelector(".voll")&&!!(byId(boss)&&online(byId(boss))));
+new MutationObserver(vollbild).observe(A,{childList:true,subtree:true});setInterval(vollbild,2000);
+</script></html>

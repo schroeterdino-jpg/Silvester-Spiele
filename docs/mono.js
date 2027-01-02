@@ -155,48 +155,52 @@ H.mono={opts:[["Los (bis nur einer übrig ist)",0],["Kurz: 45 Minuten",45],["Lan
   hands(){if(!net||!R.pl)return;for(const q of R.pl)net.pub("sil26/"+code+"/p/"+q.id,{mono:this.view(q)})},
   show(){if(ph!=="play")return;data={who:this.who().id};this.draw();this.hands();store.set("mono",{R:{...R,bis:0},rest:R.bis?Math.max(60000,R.bis-Date.now()):0})},
   // ---------- Fernseher ----------
-  draw(){if(!R.pl)return;const E=150,F=(1100-2*E)/9;
-    const box=i=>{const k=i%10,s=Math.floor(i/10);if(!k)return[[1100-E,1100-E],[0,1100-E],[0,0],[1100-E,0]][s].concat(E,E);
-      return s===0?[1100-E-k*F,1100-E,F,E]:s===1?[0,1100-E-k*F,E,F]:s===2?[E+(k-1)*F,0,F,E]:[1100-E,E+(k-1)*F,E,F]};
-    const text=(x,y,t,size,extra)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="#1d1230" ${extra||""}>${t}</text>`;
+  draw(){if(!R.pl)return;const W=1920,H=1080,CW=230,CH=170,F=(W-2*CW)/9,G=(H-2*CH)/9,INK="#1d1230";
+    const box=i=>{const k=i%10,s=Math.floor(i/10);if(!k)return[[W-CW,H-CH],[0,H-CH],[0,0],[W-CW,0]][s].concat(CW,CH);
+      return s===0?[W-CW-k*F,H-CH,F,CH]:s===1?[0,H-CH-k*G,CW,G]:s===2?[CW+(k-1)*F,0,F,CH]:[W-CW,CH+(k-1)*G,CW,G]};
+    const text=(x,y,t,size,extra)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="800" fill="${INK}" ${extra||""}>${t}</text>`;
+    const fit=(l,w,max)=>Math.min(max,Math.floor(w/(l.length*.6)));
     const icon={los:"➡️",kasse:"💰",glueck:"❓",steuer:"💸",knast:"🚔",frei:"🅿️",ab:"👮",b:"🚂",w:"💡"};
-    let s=`<rect width="1100" height="1100" fill="#dff0df"/>`;
-    MF.forEach((f,i)=>{const[x,y,w,h]=box(i),o=R.own[i],side=Math.floor(i/10),corner=!(i%10),cx=x+w/2,cy=y+h/2;
-      s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${o&&o.mort?"#bbb":"#fffaf0"}" stroke="#1d1230" stroke-width="2"/>`;
-      // Namen in Zeilen umbrechen (Trennstellen im Namen)
-      const words=f.n.split(/[\u00ad ]/);let lines=words.length>1&&words.join("").length>9?words:[f.n.replace(/\u00ad/g,"")];
-      if(f.t==="s"){const band=side===1?[x+w-28,y,28,h]:side===3?[x,y,28,h]:side===0?[x,y,w,28]:[x,y+h-28,w,28];
-        s+=`<rect x="${band[0]}" y="${band[1]}" width="${band[2]}" height="${band[3]}" fill="${MG[f.g]}" stroke="#1d1230" stroke-width="2"/>`}
-      const tx=f.t==="s"&&side===1?cx-14:f.t==="s"&&side===3?cx+14:cx,ty=corner?y+36:f.t==="s"?(side===0?y+50:side===2?y+34:y+30):y+24;
-      const size=corner?24:15,show=lines.length>1&&lines.join("").length<=(f.t==="s"?12:14)&&(side%2)&&!corner?[lines.join("")]:lines;
-      show.forEach((l,k)=>s+=text(tx,ty+k*(size+2),esc(l),size));
-      if(f.t!=="s")s+=text(cx,corner?y+h-18:cy+(side%2?14:18),icon[f.t],corner?46:28);
-      if(f.p)s+=text(tx,y+h-(side===2&&f.t==="s"?36:10),o?"":f.p+" €",14);
-      if(o){const q=this.p(o.o),bar=side===0?[x+6,y+h-16,w-12,11]:side===2?[x+6,y+5,w-12,11]:side===1?[x+5,y+h-15,w-40,10]:[x+35,y+h-15,w-40,10];
-        s+=side===2&&f.t!=="s"?`<rect x="${x+6}" y="${y+h-16}" width="${w-12}" height="11" rx="5" fill="${q.col}"/>`:`<rect x="${bar[0]}" y="${bar[1]}" width="${bar[2]}" height="${bar[3]}" rx="5" fill="${q.col}"/>`;
-        if(o.h){const v=side%2,bx=side===1?x+w-25:x+3,by=side===0?y+3:y+h-25;
-          if(o.h===5)s+=`<rect x="${v?bx:cx-18}" y="${v?cy-18:by}" width="${v?22:36}" height="${v?36:22}" rx="4" fill="#d11" stroke="#fff" stroke-width="3"/>`;
-          else for(let k=0;k<o.h;k++)s+=`<rect x="${v?bx+3:x+4+k*(w-8)/4}" y="${v?y+4+k*(h-8)/4:by+3}" width="17" height="17" rx="3" fill="#0a8f2f" stroke="#fff" stroke-width="2"/>`}}});
-    // Figuren
-    const here={};for(const q of R.pl.filter(q=>!q.out)){const[x,y,w,h]=box(q.pos),n=here[q.pos]=(here[q.pos]||0)+1,k=n-1,all=R.pl.filter(z=>!z.out&&z.pos===q.pos).length;
-      const cols=all>4?3:all>1?2:1,rows=Math.ceil(all/cols),r=all>4?14:19,px=x+w/2+((k%cols)-(cols-1)/2)*(r*1.9),py=y+h/2+14+(Math.floor(k/cols)-(rows-1)/2)*(r*1.9),on=q===this.who();
-      s+=`<circle cx="${px}" cy="${py}" r="${on?r+5:r}" fill="${q.col}" stroke="${on?"#ffe14d":"#fff"}" stroke-width="${on?7:4}"/>`+text(px,py+r*.4,esc(q.name[0].toUpperCase()),r*1.15,'style="fill:#fff"')}
-    // Mitte
+    let s=`<rect width="${W}" height="${H}" fill="#dff0df"/>`;
+    MF.forEach((f,i)=>{const[x,y,w,h]=box(i),o=R.own[i],side=Math.floor(i/10),corner=!(i%10),quer=side%2&&!corner,own=o&&this.p(o.o),name=f.n.replace(/\u00ad/g,"");
+      s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fffaf0" stroke="${INK}" stroke-width="3"/>`;
+      if(own)s+=`<rect x="${x+2}" y="${y+2}" width="${w-4}" height="${h-4}" fill="${o.mort?"#999":own.col}" fill-opacity="${o.mort?.5:.25}" stroke="${own.col}" stroke-width="7"/>`;
+      let band=0;if(f.t==="s"){band=30;const b=side===1?[x+w-band,y,band,h]:side===3?[x,y,band,h]:side===0?[x,y,w,band]:[x,y+h-band,w,band];
+        s+=`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="${MG[f.g]}" stroke="${INK}" stroke-width="3"/>`}
+      const info=own?esc(own.name):f.p?f.p+" €":"";
+      if(quer){const ix=f.t==="s"?0:52,cx=side===1?x+(w-band+ix)/2:x+band+(w-band+ix)/2,wi=w-band-ix-12;
+        if(ix)s+=text((side===1?x:x+band)+30,y+h/2+13,icon[f.t],36);
+        s+=text(cx,y+(info?36:52),esc(name),fit(name,wi,30));if(info)s+=text(cx,y+70,info,26)}
+      else{const parts=f.n.split(/[\u00ad ]/),lines=parts.length>1&&name.length>9?parts:[name],top=y+(f.t==="s"&&side===0?band:0);
+        const size=Math.min(corner?36:29,...lines.map(l=>fit(l,w-10,40)));
+        lines.forEach((l,k)=>s+=text(x+w/2,top+size+4+k*(size+2),esc(l),size));
+        if(f.t!=="s")s+=text(x+w/2,y+h-(info?46:24),icon[f.t],corner?56:42);
+        if(info)s+=text(x+w/2,y+h-(f.t==="s"&&side===2?band:0)-12,info,27)}
+      if(o&&o.h){const n=o.h===5?1:o.h,bw=o.h===5?44:22;
+        for(let k=0;k<n;k++){const bx=side===1?x+w-26:side===3?x+4:x+w/2+(k-(n-1)/2)*30-bw/2,by=side===0?y+4:side===2?y+h-26:y+h/2+(k-(n-1)/2)*(o.h===5?0:20)-11;
+          s+=`<rect x="${bx}" y="${by}" width="${quer?22:bw}" height="${quer?(o.h===5?50:18):22}" rx="4" fill="${o.h===5?"#d11":"#0a8f2f"}" stroke="#fff" stroke-width="3"/>`}}});
+    const here={};for(const q of R.pl.filter(q=>!q.out)){const[x,y,w,h]=box(q.pos),k=here[q.pos]=(here[q.pos]||0),all=R.pl.filter(z=>!z.out&&z.pos===q.pos).length;here[q.pos]++;
+      const side=Math.floor(q.pos/10),quer=side%2&&q.pos%10,on=q===this.who(),r=all>3?18:25;
+      const px=quer?(side===1?x+30+k*r*1.5:x+w-30-k*r*1.5):x+w/2+(k-(all-1)/2)*Math.min(r*2,(w-r*2)/Math.max(1,all-1)),py=quer?y+h-r-2:y+h/2+(side===2?28:18);
+      s+=`<circle cx="${px}" cy="${py}" r="${on?r+6:r}" fill="${q.col}" stroke="${on?"#ffe14d":"#fff"}" stroke-width="${on?9:5}"/>`+text(px,py+r*.4,esc(q.name[0].toUpperCase()),r*1.2,'style="fill:#fff"')}
+    // Mitte: links Wurf und Feld, rechts alle Spieler
+    const MX=CW+450;
     const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
-    const die=(x,y,v)=>`<rect x="${x}" y="${y}" width="96" height="96" rx="18" fill="#fff" stroke="#1d1230" stroke-width="5"/>`+(pips[v]||[]).map(i=>`<circle cx="${x+24+i%3*24}" cy="${y+24+Math.floor(i/3)*24}" r="9" fill="#1d1230"/>`).join("");
-    const para=(t,y,size,max)=>{const out=[""];for(const w of t.split(" ")){if((out[out.length-1]+" "+w).length>max)out.push("");out[out.length-1]+=(out[out.length-1]?" ":"")+w}return out.map((l,k)=>text(550,y+k*size*1.25,esc(l),size)).join("")};
-    s+=text(550,225,"STRASSEN-KÖNIG",58,'style="fill:#6b2fd0" letter-spacing="3"')+die(444,265,R.dice[0])+die(560,265,R.dice[1]);
-    s+=para(R.msg,425,34,40);
-    const panel=(col,y,h)=>`<rect x="300" y="${y}" width="500" height="${h}" rx="22" fill="#fff" stroke="${col}" stroke-width="10"/>`;
-    if(R.st==="card"&&R.card){s+=panel(R.card.t==="glueck"?"#f28c28":"#1c4fd6",520,300)+text(550,580,R.card.t==="glueck"?"❓ Glückskarte":"💰 Stadtkasse",40)+para(R.card.text,650,34,26)}
-    else if(R.st==="auction"){const a=R.auc,f=MF[a.i];s+=panel(f.t==="s"?MG[f.g]:"#555",520,330)+text(550,580,"🔨 "+esc(f.n.replace(/\u00ad/g,"")),40)+text(550,670,a.bid+" €",80)+text(550,725,a.by?esc(this.p(a.by).name):"Bietet auf euren Handys!",32)+text(550,815,a.left+" s",60)}
+    const die=(x,y,v)=>`<rect x="${x}" y="${y}" width="120" height="120" rx="22" fill="#fff" stroke="${INK}" stroke-width="6"/>`+(pips[v]||[]).map(i=>`<circle cx="${x+30+i%3*30}" cy="${y+30+Math.floor(i/3)*30}" r="12" fill="${INK}"/>`).join("");
+    const para=(t,y,size,max)=>{const out=[""];for(const w of t.split(" ")){if((out[out.length-1]+" "+w).length>max)out.push("");out[out.length-1]+=(out[out.length-1]?" ":"")+w}return out.map((l,k)=>text(MX,y+k*size*1.2,esc(l),size)).join("")};
+    s+=die(MX-135,CH+25,R.dice[0])+die(MX+15,CH+25,R.dice[1])+para(R.msg,CH+205,42,36);
+    const panel=(col,y,h)=>`<rect x="${MX-400}" y="${y}" width="800" height="${h}" rx="28" fill="#fff" stroke="${col}" stroke-width="14"/>`;
+    const PY=CH+270;
+    if(R.st==="card"&&R.card){s+=panel(R.card.t==="glueck"?"#f28c28":"#1c4fd6",PY,420)+text(MX,PY+80,R.card.t==="glueck"?"❓ Glückskarte":"💰 Stadtkasse",56)+para(R.card.text,PY+180,52,28)}
+    else if(R.st==="auction"){const a=R.auc,f=MF[a.i];s+=panel(f.t==="s"?MG[f.g]:"#555",PY,420)+text(MX,PY+75,"🔨 "+esc(f.n.replace(/\u00ad/g,"")),58)+text(MX,PY+210,a.bid+" €",130)+text(MX,PY+285,a.by?esc(this.p(a.by).name):"Bietet auf euren Handys!",46)+text(MX,PY+400,a.left+" s",90)}
     else{const i=this.who().pos,f=MF[i],o=R.own[i];
-      if(f.p){s+=panel(f.t==="s"?MG[f.g]:"#555",520,300)+text(550,575,esc(f.n.replace(/\u00ad/g,"")),40);
-        s+=text(550,625,o?"gehört "+esc(this.p(o.o).name):"Preis "+f.p+" €",30);
-        if(f.t==="s")s+=text(550,680,`Miete ${f.m[0]} € · ganze Farbe ${f.m[0]*2} €`,26)+text(550,720,`1 Haus ${f.m[1]} · 2: ${f.m[2]} · 3: ${f.m[3]}`,26)+text(550,760,`4 Häuser ${f.m[4]} · Hotel ${f.m[5]} €`,26)+text(550,800,`Haus kostet ${MH[f.g]} €`,24);
-        else s+=para(f.t==="b"?"Miete 25, 50, 100 oder 200 €, je nach Anzahl Bahnhöfe":"Miete: 4-mal der Wurf, mit beiden Werken 10-mal",690,28,32)}}
-    s+=text(550,862,"💰 In der Mitte: "+(R.pot||0)+" €",34);
-    const left=R.bis?Math.max(0,Math.ceil((R.bis-Date.now())/60000)):0;
-    if(R.bis)s+=text(550,900,left?`noch ${left} Minuten`:"Letzte Runde!",28);
-    const cnt=id=>Object.values(R.own).filter(o=>o.o===id).length;
-    A.innerHTML=`<div class="mo"><svg viewBox="0 0 1100 1100">${s}</svg><div class="mop">${R.pl.map(q=>`<div class="${q===this.who()?"on":""}" style="${q.out?"opacity:.35;":""}"><span><span style="color:${q.col}">●</span> ${esc(q.name)}${q.jail?" 🚔":""}</span><span>${q.out?"pleite":q.money+" €"} <small>${cnt(q.id)} Str.</small></span></div>`).join("")}</div></div>`}};
+      if(f.p){s+=panel(f.t==="s"?MG[f.g]:"#555",PY,420)+text(MX,PY+78,esc(f.n.replace(/\u00ad/g,"")),60)+text(MX,PY+140,o?"gehört "+esc(this.p(o.o).name):"Preis "+f.p+" €",46);
+        if(f.t==="s")s+=text(MX,PY+220,`Miete ${f.m[0]} € · ganze Farbe ${f.m[0]*2} €`,40)+text(MX,PY+280,`1 Haus ${f.m[1]} · 2: ${f.m[2]} · 3: ${f.m[3]}`,40)+text(MX,PY+340,`4: ${f.m[4]} · Hotel ${f.m[5]} €`,40)+text(MX,PY+400,`Haus kostet ${MH[f.g]} €`,34);
+        else s+=para(f.t==="b"?"Miete 25, 50, 100 oder 200 €, je nach Anzahl Bahnhöfe":"Miete: 4-mal der Wurf, mit beiden Werken 10-mal",PY+240,44,32)}}
+    const PX=CW+890,PW=W-CW-PX-20,n=R.pl.length,rh=Math.min(104,(H-2*CH-125)/n);
+    s+=text(PX+PW/2,CH+62,"STRASSEN-KÖNIG",48,'style="fill:#6b2fd0"');
+    R.pl.forEach((q,k)=>{const y=CH+85+k*rh,on=q===this.who();
+      s+=`<g opacity="${q.out?.35:1}"><rect x="${PX}" y="${y}" width="${PW}" height="${rh-10}" rx="18" fill="${q.col}" stroke="${on?"#ffe14d":"#fff"}" stroke-width="${on?10:3}"/><text x="${PX+22}" y="${y+rh/2+9}" font-size="${Math.min(46,rh*.55)}" font-weight="900" fill="#fff">${esc(q.name)}${q.jail?" 🚔":""}</text><text x="${PX+PW-20}" y="${y+rh/2+9}" text-anchor="end" font-size="${Math.min(46,rh*.55)}" font-weight="900" fill="#fff">${q.out?"pleite":q.money+" €"}</text></g>`});
+    s+=text(MX,H-CH-14,"💰 In der Mitte: "+(R.pot||0)+" €",34);
+    if(R.bis){const left=Math.max(0,Math.ceil((R.bis-Date.now())/60000));s+=text(PX+PW/2,H-CH-14,left?`noch ${left} Minuten`:"Letzte Runde!",30)}
+    A.innerHTML=`<svg class="voll" viewBox="-45 -26 ${W+90} ${H+52}" style="width:100%;height:100%;min-height:0">${s}</svg>`}};
