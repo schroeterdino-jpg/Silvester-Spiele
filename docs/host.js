@@ -17,7 +17,7 @@ function start(c,keep){
   lobby();
 }
 function state(){return{t:"s",ph,g:game,rid,d:data,title:(TITLES[game]||[""])[0],rules:(TITLES[game]||["",""])[1],full:P.length>=20,boss:byId(boss)&&online(byId(boss))?boss:"",btns:remote().map(label),pl:P.map(p=>[p.id,p.n,p.score,p.team])}}
-function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word});if(game==="karte"&&ph==="play")H.karte.hands();if(game==="stufe"&&ph==="play")H.stufe.hands();if(game==="domino"&&ph==="play")H.domino.hands()}
+function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word});if(game==="karte"&&ph==="play")H.karte.hands();if(game==="stufe"&&ph==="play")H.stufe.hands();if(game==="domino"&&ph==="play")H.domino.hands();if(game==="mono"&&ph==="play")H.mono.hands()}
 setInterval(()=>{publish();if(ph==="lobby")lobby()},3000);
 const wartet={};
 // Zuschauer-Seite: das Fernsehbild nur dann verschicken, wenn jemand zusieht

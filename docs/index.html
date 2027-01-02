@@ -35,7 +35,7 @@ const tx=o=>{o.id=ID;if(net)net.pub("sil26/"+code+"/h",o)};
 const hello=()=>tx({t:"join",n:name});
 setInterval(()=>{if(net&&S)hello();if(S&&Date.now()-seen>9000)$("net").textContent="Warte auf den Fernseher …"},3000);
 function onMsg(topic,m){
-  if(topic.endsWith("/p/"+ID)){if(m.sid){const alt=String(m.sid).replace(/[^a-z0-9]/g,"").slice(0,12);if(alt&&alt!==ID){ID=alt;store.set("sid",ID);net.close();location.replace(location.pathname+"?c="+code)}return}if(m.dom){dhand(m.dom);return}if(m.wk){whandy(m.wk);return}if(Array.isArray(m.hand)){const k=JSON.stringify([m.hand,m.can,m.fit]);if(k!==HAND.k){HAND={k,c:m.hand,can:m.can,fit:m.fit||[]};paintHand()}return}if(m.word){word=String(m.word);const w=$("word");if(w)w.textContent=word}return}
+  if(topic.endsWith("/p/"+ID)){if(m.sid){const alt=String(m.sid).replace(/[^a-z0-9]/g,"").slice(0,12);if(alt&&alt!==ID){ID=alt;store.set("sid",ID);net.close();location.replace(location.pathname+"?c="+code)}return}if(m.mono){monoView(m.mono);return}if(m.dom){dhand(m.dom);return}if(m.wk){whandy(m.wk);return}if(Array.isArray(m.hand)){const k=JSON.stringify([m.hand,m.can,m.fit]);if(k!==HAND.k){HAND={k,c:m.hand,can:m.can,fit:m.fit||[]};paintHand()}return}if(m.word){word=String(m.word);const w=$("word");if(w)w.textContent=word}return}
   if(m.t==="end"){if(S){leave();A.insertAdjacentHTML("afterbegin","<p>Die Show wurde neu gestartet. Bitte den neuen Code eingeben.</p>")}return}
   if(m.t!=="s"||!Array.isArray(m.pl))return;S=m;seen=Date.now();$("net").textContent="";
   const me=m.pl.find(p=>p[0]===ID);
@@ -186,6 +186,7 @@ const GAMES={
    if($("r"))$("r").onclick=()=>{$("r").disabled=true;tx({t:"in",rid,a:"roll",held})};
    let sure=null;A.querySelectorAll("button[data-c]").forEach(b=>b.onclick=()=>{if(sure!==b){if(sure){sure.style.outline="";sure.innerHTML=sure.dataset.t}sure=b;b.dataset.t=b.innerHTML;b.style.outline="4px solid #ffd23c";b.innerHTML="Nochmal tippen ✔";return}tx({t:"in",rid,a:"write",i:+b.dataset.c});wait("Eingetragen!")});
    if(d.opts.length&&d.stage==="roll")A.insertAdjacentHTML("beforeend",'<p style="font-size:13px">Feld zweimal antippen zum Eintragen. ✖ heißt: Feld mit 0 Punkten streichen.</p>')},
+ mono(){MVK="";MT=null;A.innerHTML="<h1>🏘️ Straßen-König</h1><p>Gleich geht es los …</p>";if(MV){MVK="";monoDraw()}},
  karte(){const rid=S.rid,d=S.d,mine=d.who===ID;RID=rid;ruf=false;if(mine){beep(880,.2);if(navigator.vibrate)navigator.vibrate(250)}
    const f=KF[d.farbe]||KF[0];
    A.innerHTML=`<div style="display:flex;gap:12px;align-items:center;justify-content:center">${karte(d.top,86)}<div style="text-align:left"><b style="font-size:22px">${mine?"Du bist dran!":esc(d.name)+" ist dran"}</b><br><span style="color:${f[1]};font-weight:900">${f[2]} ${f[0]}</span></div></div>
@@ -219,4 +220,4 @@ const GAMES={
    pad(rid)}
 };
 form();if(code&&name)join();
-</script><script src="domino-logik.js"></script><script src="domino-handy.js"></script><script src="wortkette-handy.js"></script></html>
+</script><script src="domino-logik.js"></script><script src="domino-handy.js"></script><script src="wortkette-handy.js"></script><script src="mono-handy.js"></script></html>
