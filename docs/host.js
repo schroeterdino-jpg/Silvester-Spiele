@@ -23,6 +23,9 @@ const wartet={};
 function onMsg(topic,m){
   const id=String(m.id||"").slice(0,12);if(!/^[a-z0-9]+$/.test(id))return;let p=byId(id);
   if(m.t==="join"){const n=String(m.n||"").trim().slice(0,14);if(!n)return;
+    // "Simone 2" wird mit der verlassenen "Simone" zusammengelegt (nur zwischen zwei Spielen)
+    const echt=p&&ph==="lobby"&&p.n.toLowerCase()!==n.toLowerCase()&&P.find(q=>q!==p&&q.n.toLowerCase()===n.toLowerCase()&&Date.now()-q.seen>30000);
+    if(echt){echt.score+=p.score;P.splice(P.indexOf(p),1);if(boss===id)boss=echt.id;save();net.pub("sil26/"+code+"/p/"+id,{sid:echt.id});lastLobby="";lobby();publish();return}
     if(!p){
       // Wer mit demselben Namen zurueckkommt, bekommt seinen alten Platz samt Punkten
       const alt=P.find(q=>q.n.toLowerCase()===n.toLowerCase());
