@@ -28,6 +28,7 @@ function bossBar(){const b=$("boss");let h="",top=false;
     else if(!S.boss&&S.ph==="lobby")h=`<button class="blue" onclick="tx({t:'boss'})">👑 Ich leite das Spiel</button>`}
   b.className=top?"top":"";if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
 function cmd(i){const a=S.btns[i];if(/Abbrechen|werten$/.test(a)&&!confirm("Spiel wirklich beenden?"))return;tx({t:"cmd",a})}
+function raus(){tx({t:"leave"});const n=net;net=null;leave();setTimeout(()=>n&&n.close(),600)}
 function leave(){$("boss").innerHTML="";$("boss").dataset.h="";if(net)net.close();net=null;S=null;cur="";form()}
 const tx=o=>{o.id=ID;if(net)net.pub("sil26/"+code+"/h",o)};
 const hello=()=>tx({t:"join",n:name});
@@ -45,7 +46,7 @@ const rankText=me=>{const s=[...S.pl].sort((a,b)=>b[2]-a[2]);return`Platz ${s.fi
 const wait=(h,p)=>A.innerHTML=`<h1>${h}</h1><p>${p||""}</p><p>📺 Schau auf den Fernseher</p>`;
 function update(me){const r=$("rk");if(r)r.textContent=rankText(me)}
 function render(me){
-  if(S.ph==="lobby"){wait("Du bist dabei, "+esc(me[1])+"!","Gleich geht es los.");A.insertAdjacentHTML("beforeend",`<button class="dim" style="font-size:15px" onclick="tx({t:'leave'});setTimeout(leave,300)">Raum verlassen</button>`);return}
+  if(S.ph==="lobby"){wait("Du bist dabei, "+esc(me[1])+"!","Gleich geht es los.");A.insertAdjacentHTML("beforeend",`<button class="dim" style="font-size:15px" onclick="raus()">Raum verlassen</button>`);return}
   if(S.ph==="intro")return wait(esc(S.title),esc(S.rules));
   if(S.ph==="check")return wait("Auswertung …");
   if(S.ph==="result"||S.ph==="final"){A.innerHTML=`<h1>${S.ph==="final"?"🏆 Endstand":"Ergebnis"}</h1><p id="rk">${rankText(me)}</p><p>📺 Schau auf den Fernseher</p>`;beep(880,.2,"triangle");return}
