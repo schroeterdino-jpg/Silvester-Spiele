@@ -190,6 +190,11 @@ const GAMES={
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v||weg)return;weg=true;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
    let left=d.sec;$("tm").textContent=left+" Sekunden";every(()=>{left--;if($("tm"))$("tm").textContent=Math.max(0,left)+" Sekunden";if(left===0)send()},1000)},
+ schaetz(){const rid=S.rid,d=S.d;let weg=false;
+   A.innerHTML=`<p>${esc(d.cat)}</p><h1 style="font-size:24px">${esc(d.q)}</h1><input id="w" inputmode="decimal" maxlength="12" autocomplete="off" placeholder="Deine Zahl"><p>${d.e==="Jahr"?"Jahreszahl":esc(d.e)}</p><button id="ok">Abschicken</button><p id="tm"></p>`;
+   const send=()=>{const v=$("w")&&$("w").value.replace(/\s/g,"");if(!v||weg)return;if(!/^[0-9.,]+$/.test(v)){$("tm").textContent="Bitte nur eine Zahl";return}weg=true;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
+   $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
+   let left=d.sec;$("tm").textContent=left+" Sekunden";every(()=>{left--;if($("tm"))$("tm").textContent=Math.max(0,left)+" Sekunden";if(left===0)send()},1000)},
  letter(){const rid=S.rid;A.innerHTML=`<h1>${esc(S.d.cat)}<br>mit „${esc(S.d.letter)}“</h1><input id="w" maxlength="24" autocomplete="off" placeholder="Dein Wort"><button id="ok">Abschicken</button><p id="tm"></p>`;
    const send=()=>{const v=$("w")&&$("w").value.trim();if(!v)return;tx({t:"in",rid,w:v});wait("Abgeschickt!",esc(v));every(()=>tx({t:"in",rid,w:v}),2000)};
    $("ok").onclick=send;$("w").onkeydown=e=>{if(e.key==="Enter")send()};
