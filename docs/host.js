@@ -17,7 +17,7 @@ function start(c,keep){
   lobby();
 }
 function state(){return{t:"s",ph,g:game,rid,d:data,title:(TITLES[game]||[""])[0],rules:(TITLES[game]||["",""])[1],full:P.length>=20,boss:byId(boss)&&online(byId(boss))?boss:"",btns:remote().map(label),pl:P.map(p=>[p.id,p.n,p.score,p.team])}}
-function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word});if(game==="karte"&&ph==="play")H.karte.hands();if(game==="stufe"&&ph==="play")H.stufe.hands()}
+function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word});if(game==="karte"&&ph==="play")H.karte.hands();if(game==="stufe"&&ph==="play")H.stufe.hands();if(game==="domino"&&ph==="play")H.domino.hands()}
 setInterval(()=>{publish();if(ph==="lobby")lobby()},3000);
 const wartet={};
 function onMsg(topic,m){
@@ -35,6 +35,7 @@ function onMsg(topic,m){
       p={id,n:nn,score:0,team:P.filter(q=>q.team===0).length>P.filter(q=>q.team===1).length?1:0,col:COL[P.length%COL.length],seen:Date.now()};P.push(p);save();beep(700,.12,"triangle");beep(1050,.15,"triangle",.08,.1);publish();if(ph==="lobby")lobby()}
     else{const was=online(p);p.seen=Date.now();if(!was){publish();if(ph==="lobby")lobby()}}return}
   if(!p)return;p.seen=Date.now();
+  if(m.t==="leave"){if(ph==="lobby"){P.splice(P.indexOf(p),1);if(boss===id)boss="";save();lastLobby="";lobby();publish()}return}
   if(m.t==="boss"){const b=byId(boss);if(!b||b===p||!online(b)){boss=id;save();publish()}return}
   if(m.t==="cmd"){if(id===boss){const e=remote().find(x=>label(x)===m.a);if(e)e.click()}return}
   if(m.t==="in"&&ph==="play"&&m.rid===rid&&H[game])H[game].input(p,m);
@@ -122,7 +123,7 @@ function final(){if(!P.length)return;clear();ph="final";publish();const s=[...P]
   const pod=(i,h)=>s[i]?`<div style="width:26vmin;color:${s[i].col}"><div style="font-size:5vmin;font-weight:900">${esc(s[i].n)}</div><div style="height:${h}vmin;background:linear-gradient(currentColor,#1a0b40);border-radius:2vmin 2vmin 0 0;font-size:8vmin;padding-top:1vmin">${["🥇","🥈","🥉"][i]}<div style="font-size:4vmin;color:#fff">${s[i].score}</div></div></div>`:"";
   A.innerHTML=`<h1 style="font-size:8vmin">🏆 ${t?(t[0]===t[1]?"Unentschieden!":t[0]>t[1]?"Team Pink gewinnt!":"Team Blau gewinnt!"):esc(s[0].n)+" ist der Champion!"}</h1><div class="row" style="align-items:flex-end">${pod(1,24)}${pod(0,34)}${pod(2,17)}</div>`;
   B.innerHTML=`<button onclick="back()">Weiterspielen</button>`;confetti();[523,659,784,1046,784,1046].forEach((f,i)=>beep(f,.3,"square",.1,i*.18))}
-function confetti(){const c=$("conf"),g=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const x=Array.from({length:220},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*4,c:COL[Math.floor(Math.random()*COL.length)]}));let n=0;
-  (function f(){g.clearRect(0,0,c.width,c.height);if(++n>420||ph!=="final")return;for(const p of x){p.y+=p.v;g.fillStyle=p.c;g.fillRect(p.x+Math.sin((p.y+n)/30)*12,p.y,9,14)}requestAnimationFrame(f)})()}
+function confetti(fest){const c=$("conf"),g=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;const x=Array.from({length:220},()=>({x:Math.random()*c.width,y:-Math.random()*c.height,v:2+Math.random()*4,c:COL[Math.floor(Math.random()*COL.length)]}));let n=0;
+  (function f(){g.clearRect(0,0,c.width,c.height);if(++n>420||(!fest&&ph!=="final"))return;for(const p of x){p.y+=p.v;g.fillStyle=p.c;g.fillRect(p.x+Math.sin((p.y+n)/30)*12,p.y,9,14)}requestAnimationFrame(f)})()}
 const old=store.get("show");
 if(old&&Date.now()-old.at<6*3600e3&&/^\d{4}$/.test(old.code)){P=old.P.map(p=>({...p,seen:0}));teams=old.teams;boss=old.boss||"";start(old.code,true)}else start();
