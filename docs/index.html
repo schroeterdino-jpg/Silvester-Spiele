@@ -8,7 +8,7 @@ input{font:800 26px system-ui;text-align:center;border-radius:16px;border:3px so
 canvas{background:#fff;border-radius:14px;touch-action:none;width:min(94vw,70vh*1.33);aspect-ratio:4/3}
 #net{position:fixed;top:4px;left:0;right:0;font-size:14px;color:#ff8aa0;pointer-events:none;z-index:9}
 </style><div id="net"></div><div id="a"></div><div id="boss"></div>
-<script src="net.js"></script><script>
+<style>#boss .kachel{display:inline-flex;flex-direction:column;align-items:center;width:calc(50% - 10px);margin:4px;padding:5px;border-radius:14px;font-size:15px;vertical-align:top}#boss .kachel img{width:100%;border-radius:10px;margin-bottom:4px}</style><script src="net.js"></script><script>
 const $=i=>document.getElementById(i),A=$("a");
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 let ID=store.get("sid")||Math.random().toString(36).slice(2,10);store.set("sid",ID);
@@ -24,7 +24,7 @@ function join(){const c=$("c").value.trim(),n=$("n").value.trim();if(!/^\d{4}$/.
   later(()=>{if(!S)A.innerHTML=`<h1>Kein Spiel gefunden</h1><p>Stimmt der Code? Ist der Fernseher noch an?</p><button onclick="leave()">Nochmal</button>`},12000);
 }
 function bossBar(){const b=$("boss");let h="",top=false;
-  if(S&&S.pl.some(p=>p[0]===ID)){if(S.boss===ID){top=S.ph==="play";h=(S.btns||[]).map((t,i)=>`<button class="${/Los|Weiter|✔ Werten|Nächstes|Punkte|Auflösen|Nochmal/.test(t)?"":"blue"}" onclick="cmd(${i})">${esc(t)}</button>`).join("")}
+  if(S&&S.pl.some(p=>p[0]===ID)){if(S.boss===ID){top=S.ph==="play";h=(S.btns||[]).map((t,i)=>(S.bk||[])[i]?`<button class="kachel" onclick="cmd(${i})"><img src="bilder/${esc(S.bk[i])}.jpg" alt="">${esc(t)}</button>`:`<button class="${/Los|Weiter|✔ Werten|Nächstes|Punkte|Auflösen|Nochmal/.test(t)?"":"blue"}" onclick="cmd(${i})">${esc(t)}</button>`).join("")}
     else if(!S.boss&&S.ph==="lobby")h=`<button class="blue" onclick="tx({t:'boss'})">👑 Ich leite das Spiel</button>`}
   b.className=top?"top":"";if(b.dataset.h!==h){b.dataset.h=h;b.innerHTML=h}}
 function cmd(i){const a=S.btns[i];if(/Abbrechen|werten$/.test(a)&&!confirm("Spiel wirklich beenden?"))return;tx({t:"cmd",a})}

@@ -16,7 +16,7 @@ function start(c,keep){
   setTimeout(()=>{if(!up&&!keep){tries++;if(tries<BROKERS.length*3)start()}},9000);
   lobby();
 }
-function state(){return{t:"s",ph,g:game,rid,d:data,title:(TITLES[game]||[""])[0],rules:(TITLES[game]||["",""])[1],full:P.length>=20,boss:byId(boss)&&online(byId(boss))?boss:"",btns:remote().map(label),pl:P.map(p=>[p.id,p.n,p.score,p.team])}}
+function state(){return{t:"s",ph,g:game,rid,d:data,title:(TITLES[game]||[""])[0],rules:(TITLES[game]||["",""])[1],full:P.length>=20,boss:byId(boss)&&online(byId(boss))?boss:"",btns:remote().map(label),bk:remote().map(e=>(e.dataset&&e.dataset.k)||""),pl:P.map(p=>[p.id,p.n,p.score,p.team])}}
 function publish(){if(!net)return;net.pub("sil26/"+code+"/all",state(),true);if(game==="draw"&&ph==="play"&&R.word)net.pub("sil26/"+code+"/p/"+data.drawer,{word:R.word});if(game==="karte"&&ph==="play")H.karte.hands();if(game==="stufe"&&ph==="play")H.stufe.hands();if(game==="domino"&&ph==="play")H.domino.hands();if(game==="mono"&&ph==="play")H.mono.hands()}
 setInterval(()=>{publish();if(ph==="lobby")lobby()},3000);
 const wartet={};
@@ -60,7 +60,7 @@ function lobby(){ph="lobby";game="";
   buttons();
 }
 function buttons(){
-  B.innerHTML=Object.keys(TITLES).map(k=>`<button onclick="intro('${k}')">${TITLES[k][0]}</button>`).join("")+`<button class="blue" onclick="teams=!teams;save();publish();back()">Teams: ${teams?"an":"aus"}</button><button class="blue" onclick="dbl=!dbl;back()">Doppelt: ${dbl?"an":"aus"}</button><button class="dim" onclick="final()">🏆 Siegerehrung</button><button class="dim" onclick="reset()">Neu</button>`;
+  B.innerHTML=Object.keys(TITLES).map(k=>`<button class="kachel" data-k="${k}" onclick="intro('${k}')"><img src="bilder/${k}.jpg" alt="">${TITLES[k][0]}</button>`).join("")+`<button class="blue" onclick="teams=!teams;save();publish();back()">Teams: ${teams?"an":"aus"}</button><button class="blue" onclick="dbl=!dbl;back()">Doppelt: ${dbl?"an":"aus"}</button><button class="dim" onclick="final()">🏆 Siegerehrung</button><button class="dim" onclick="reset()">Neu</button>`;
 }
 function back(){if(window.H&&H.musik){H.musik.run=0;H.musik.stop()}clear();R={};lastLobby="";lobby();publish()}
 function kick(i){if(confirm(P[i].n+" entfernen?")){P.splice(i,1);save();back()}}

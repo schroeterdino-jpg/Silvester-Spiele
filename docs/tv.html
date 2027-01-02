@@ -15,6 +15,14 @@ canvas#cv{background:#fff;border-radius:2vmin;height:64vmin;aspect-ratio:4/3}
 #conf{position:fixed;inset:0;pointer-events:none}
 #wach{position:fixed;inset:0;width:100%;height:100%;object-fit:fill;z-index:-1;pointer-events:none}
 body.voll #a{padding:0}body.voll #bar,body.voll #top{display:none}
+/* Auswahl: links der Code, rechts die Spiele mit Bild */
+body.lob{display:grid;grid-template-columns:27vw 1fr;grid-template-rows:100vh}
+body.lob #a{overflow:auto}body.lob #a h1{font-size:5vmin}body.lob #a p{font-size:2.6vmin}body.lob .row{flex-direction:column;gap:1.5vmin}body.lob .qr{width:28vmin;height:28vmin}body.lob .code{font-size:9vmin}
+body.lob #bar{display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,minmax(0,1fr)) 7vh;gap:1vmin;padding:1.5vmin;align-content:center;overflow:auto}
+body.lob #bar .kachel{display:flex;flex-direction:column;margin:0;padding:.4vmin;min-width:0;min-height:0;border-radius:1.5vmin;font-size:2.3vmin;line-height:1.1;overflow:hidden}
+body.lob #bar .kachel img{flex:1;min-height:0;width:100%;object-fit:contain;background:#0d0626;border-radius:1vmin;margin-bottom:.4vmin}
+body.lob #bar button:not(.kachel){margin:0;height:7vh;font-size:2.4vmin;padding:.2em}
+body.lob #top{right:auto;left:1vmin;font-size:2vmin}
 </style><video id="wach" src="wach.mp4" autoplay muted loop playsinline></video><div id="top"></div><div id="a"></div><div id="bar"></div><canvas id="conf"></canvas>
 <script src="net.js"></script><script>
 // Laufendes Video haelt den Bildschirmschoner fern
@@ -23,6 +31,6 @@ const wv=document.getElementById("wach");let ton=null;
 const wp=()=>{if(ton&&!ton.paused&&!ton.ended)return;if(wv.paused)wv.play().catch(()=>{})};
 const origPlay=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){if(this!==wv){ton=this;wv.pause();this.addEventListener("ended",wp,{once:true});this.addEventListener("pause",wp,{once:true})}return origPlay.call(this)};wp();setInterval(wp,3000);document.addEventListener("click",wp);document.addEventListener("keydown",wp);</script><script src="qr.js"></script><script src="host.js"></script><script src="duell.js"></script><script src="ludo.js"></script><script src="rad.js"></script><script src="mehr.js"></script><script src="musik.js"></script><script src="wuerfel.js"></script><script src="karten.js"></script><script src="stufen.js"></script><script src="stapel.js"></script><script src="schaetz.js"></script><script src="domino-logik.js"></script><script src="domino.js"></script><script src="wortkette-logik.js"></script><script src="wortkette.js"></script><script src="mono-daten.js"></script><script src="mono.js"></script><script>
 // Grosse Spielbretter fuellen den ganzen Fernseher, die Knoepfe hat dann der Spielleiter am Handy
-const vollbild=()=>document.body.classList.toggle("voll",!!A.querySelector(".voll")&&!!(byId(boss)&&online(byId(boss))));
+const vollbild=()=>document.body.classList.toggle("lob",!!document.getElementById("lob"))|document.body.classList.toggle("voll",!!A.querySelector(".voll")&&!!(byId(boss)&&online(byId(boss))));
 new MutationObserver(vollbild).observe(A,{childList:true,subtree:true});setInterval(vollbild,2000);
 </script></html>
